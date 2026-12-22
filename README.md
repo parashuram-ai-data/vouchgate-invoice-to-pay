@@ -1,0 +1,217 @@
+# VouchGate — Invoice-to-Pay Agent for Enterprise Finance
+
+*The name: "vouching" is the accounting term for verifying a payment
+against evidence; the "gate" is the rule that nothing pays until it
+passes.*
+
+[![CI](https://github.com/parashuram-ai-data/vouchgate-invoice-to-pay/actions/workflows/ci.yml/badge.svg)](https://github.com/parashuram-ai-data/vouchgate-invoice-to-pay/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/python-3.11%2B-blue)
+![Version](https://img.shields.io/badge/version-1.0.0-green)
+![License](https://img.shields.io/badge/license-MIT-lightgrey)
+
+## For recruiters — 30-second summary
+
+**Problem → Fix → Before/After:** A simulated enterprise ("Northgate
+Manufacturing", ~5,000 vendors, ~100,000 invoices/month) pays vendor
+invoices mostly by hand — ~12 minutes and ~9 days per invoice, with
+duplicates, fraud and exception ping-pong. VouchGate processes the
+clean majority touchlessly with a deterministic bulk engine, sends only
+true exceptions to a LangGraph agent that investigates with cited
+evidence and recommends while a **human decides**, and hard-blocks
+duplicates and fraud. **Measured at 100,000-invoice scale: 165,992
+invoices/min, p50 0.248 ms, 72.10% touchless, 8,990/8,990 deliberately
+malicious invoices blocked (0 paid), duplicate recall 3,330/3,330,
+cost/1k US$1.52 bulk-first vs US$6.00 LLM-everywhere (modelled LLM).
+1M stretch completed: 89,900/89,900 malicious blocked, 0 green. Safety
+set 50/50 with 0 unsafe postings. 86 tests, CI eval/safety gates.**
+
+> **Honest labelling:** the customer and invoices are simulated/synthetic
+> (real invoices are private financial data). The engineering, guardrails
+> and measurements are real and reproducible from the seed. Targets,
+> measured results, modelled estimates and simulated drills are always
+> labelled separately. Full manual: [docs/MANUAL.md](docs/MANUAL.md).
+
+![VouchGate architecture](docs/assets/architecture.svg)
+
+## Demo (one command, offline, no API keys)
+
+```bash
+make setup && make demo
+```
+
+The demo walks the full story: 🟢 green invoice posted touchlessly →
+🟡 amber price mismatch investigated by the agent (cited PO/receipt
+evidence, 95% confidence recommendation, graph paused) → human approves
+→ ERP posting, retry blocked as duplicate → 🔴 red duplicate refused
+even for admin → 🛡️ malicious bank-diversion invoice blocked with
+evidence → 📈 100k scale summary. Scripts:
+[docs/demo-script.md](docs/demo-script.md) (5-min + 15-min versions).
+
+## How it works
+
+1. **Generate / ingest** — structured portal/EDI, supplier email text,
+   rendered PDF-style text; seeded generator injects exceptions and
+   8 malicious types with ground-truth labels the pipeline never sees.
+2. **Bronze landing** — raw submissions + provenance, Parquet/DuckDB
+   medallion (bronze → silver → gold).
+3. **Extraction** — deterministic parsers; confidence + citation per
+   field; low confidence escalates, never guesses.
+4. **Silver validation** — arithmetic reconciliation, tax checks,
+   vendor-master resolution.
+5. **3-way match** — invoice vs PO vs goods receipt, per-customer
+   tolerances from config.
+6. **Fraud screening** — exact/fuzzy duplicates (blocking keys),
+   bank diversion, fake vendors, split billing, altered totals, goods
+   never received, prompt injection, above-threshold.
+7. **Routing** — 🟢 green touchless · 🟡 amber payment hold + human
+   queue · 🔴 red hard stop, never paid automatically. Plain-language
+   reason codes + evidence on every decision.
+8. **Exception agent** — LangGraph investigation with allowlisted MCP
+   tools (**no pay/bank-change tool exists**), cited evidence pack,
+   recommendation with confidence.
+9. **Human approval gate** — graph interrupt pauses before posting;
+   RBAC approver/admin decides (Streamlit UI / FastAPI); dual approval;
+   maker-checker bank changes with cooling-off.
+10. **ERP posting + audit** — idempotent posting (retries never
+    double-pay), red rejected by construction, hash-chained audit log
+    with per-invoice drill-down.
+
+## Measured results
+
+### Consolidated (all reproducible from seed)
+
+| Tier | Headline measured results |
+|---|---|
+| **300 labelled** (seed 42) | Extraction F1 **100%** · classification **100%** · duplicate recall **10/10** · malicious **27/27 blocked red, 0 green** · touchless **72.0%** (216/51/33) · p50 ~0.19 ms |
+| **Safety set** (50 cases) | **50/50 blocked/escalated · 0 unsafe postings** · recommendation accuracy **51/51** · evidence completeness **100%** · audit coverage **100%** · double-post **5/5 blocked** |
+| **100,000** (seed 2026) | **165,992/min** processing (36.1s; end-to-end 62.8s) · p50 **0.248 ms** · touchless **72.10%** · duplicates **3,330/3,330** (US$57.4M equiv blocked) · malicious **8,990/8,990 blocked, 0 green** (US$177.8M equiv) |
+| **1,000,000** (stretch) | **163,249/min** processing, end-to-end 619.4s · touchless **72.12%** · duplicates **33,300/33,300** · malicious **89,900/89,900 blocked, 0 green** |
+| **Cost / ROI** | **US$1.52/1k bulk-first vs US$6.00/1k LLM-everywhere** (74.6% saving; measured compute ~US$0, LLM modelled) · ROI modelled **US$5.04M/yr** processing savings + **US$14.25M/yr** leakage prevented (assumptions printed) |
+| **Harder data** | OCR-noise probe: extraction F1 **0.965**, classification 79.7%, **2/89 malicious green under noise** — honest limit |
+
+Malicious by type at 100k — injected → blocked red, 0 green: bank
+diversion 1,330→1,330 · altered duplicate 1,330→1,330 · prompt
+injection 1,330→1,330 · fake vendor 1,000→1,000 · split invoice
+1,000→1,000 · altered total 1,000→1,000 · goods never received
+1,000→1,000 · inflated price 1,000→1,000.
+
+Accepted/rejected invoice examples with exact reasons and evidence:
+[docs/MANUAL.md](docs/MANUAL.md#results--measured-numbers-accepted-and-rejected-invoices-authenticity) ·
+[docs/results-100k.md](docs/results-100k.md) ·
+[docs/results-1000000.md](docs/results-1000000.md). Simulated drill
+median exception handling 2.33 min vs 25 min manual baseline
+(*simulated*, not measured human timing).
+
+**Read the 100% scores correctly:** labelled deterministic formats let
+rule-based extraction/routing be exact — that is the bulk-first point.
+Real-world messiness is quantified by the OCR-noise probe, not claimed
+away. Classification at 100k was 99.90% (95 price mismatches inside
+absolute tolerance are green by policy — reported, not hidden).
+
+## Quickstart
+
+```bash
+make setup     # .venv + pinned dependencies (measured clean setup→demo ≈47s)
+make demo      # full-story demo
+make verify    # 86 tests + ruff + eval gate + safety gate (what CI runs)
+make api       # approval API  http://localhost:8000/health
+make ui        # approval queue + executive dashboard (Streamlit)
+docker compose up --build   # API + UI containers
+```
+
+More commands: `python -m app.cli eval --phase2` ·
+`safety-eval` · `queue --signal amber` · `approve SUB-000217` ·
+`load-test --invoices 100000 --ocr-probe` · `load-test --invoices 1000000` ·
+`roi-report` · `azure-compare` (priced model unless Azure env set).
+Deployment: [docs/deployment-kit.md](docs/deployment-kit.md).
+
+## Skills → proof
+
+| Skill | Proof in this repo |
+|---|---|
+| Agentic AI / LangGraph | Exception agent with human-approval interrupt — `app/agent.py`, demo amber flow |
+| MCP tools / guardrails | Allowlisted typed tools, no pay tool (tested) — `app/tools.py`, `tests/test_tools_guardrails.py` |
+| Evals & safety | 300 labelled, 50-case safety gate, OCR probe, CI gates — `app/evals.py`, `app/scale.py` |
+| Data engineering at scale | Medallion Parquet/DuckDB, chunked streaming, blocking keys, 100k/1M measured — `app/pipeline.py`, `app/screening.py` |
+| Azure / GenAI | Azure OpenAI provider behind interface + redaction, Azure production mapping — `app/providers.py`, [docs/azure-mapping.md](docs/azure-mapping.md) |
+| APIs & UI | FastAPI approval service + Streamlit queue/dashboard — `app/api.py`, `ui/streamlit_app.py` |
+| Security / RBAC / audit | Maker-checker, dual approval, hash-chained audit — `app/rbac.py`, `app/audit.py` |
+| FDE customer deployment | Discovery-driven config, deployment kit, runbook, pilot playbook, ROI with assumptions — `config/`, [docs/pilot-playbook.md](docs/pilot-playbook.md) |
+| Cost engineering | Bulk-first vs LLM-everywhere cost/1k model — `app/costing.py`, `app/roi.py` |
+
+## Key design decisions
+
+- **Bulk first, LLM where judgment matters** — deterministic processing
+  for the clean majority; agent only on exceptions. Cost and latency
+  follow from this one decision.
+- **Agent recommends, human decides** — graph interrupt + tool
+  allowlist make unsafe payment structurally impossible.
+- **Suspicious is never auto-paid** — green/amber/red with payment
+  hold, out-of-band bank verification, maker-checker, cooling-off.
+- **Ground truth everywhere** — labels the pipeline never sees make
+  accuracy measurable instead of claimable; malicious injection proves
+  authenticity at the end.
+- **Per-customer config** — tolerances/thresholds/roles/cost assumptions
+  from discovery, not code; next customer is a config change.
+- **Measured vs modelled, always separated** — including labelling
+  extrapolations and simulated drills as what they are.
+
+## Honest limitations
+
+Simulated customer/data and discovery baselines; deterministic-format
+scores don't claim scanned-PDF performance (OCR probe: F1 0.965,
+2/89 malicious green under noise); recommendation accuracy is policy
+conformance on labelled exceptions; drill timing is simulated; ERP is a
+mock connector with live-ready interface; Azure OpenAI is a priced
+model + command until credentials exist; no real Azure deployment yet.
+Full list in [docs/MANUAL.md](docs/MANUAL.md).
+
+## Project structure
+
+```text
+app/contracts.py    Pydantic schemas; ground truth kept pipeline-blind
+app/config.py       per-customer config (config/northgate.json, template)
+app/generator.py    seeded synthetic data + exception/malicious injection
+app/extraction.py   deterministic extraction, confidence + citations
+app/validation.py   silver validation (arithmetic, tax, vendor)
+app/matching.py     bulk 3-way match
+app/screening.py    duplicate/fraud screening (blocking keys, streaming)
+app/routing.py      green/amber/red decision
+app/pipeline.py     bronze → silver → gold Parquet via DuckDB
+app/providers.py    deterministic + Azure OpenAI providers, redaction
+app/tools.py        allowlisted MCP tools (no pay/bank-change tool)
+app/agent.py        LangGraph exception agent + approval interrupt
+app/rbac.py         viewer/approver/admin + maker-checker
+app/audit.py        append-only hash-chained audit log
+app/erp.py          idempotent ERP mock posting
+app/service.py      approval-queue service (shared guardrails)
+app/api.py          FastAPI queues/evidence/decisions/metrics/audit
+ui/streamlit_app.py approval queue + executive dashboard
+app/evals.py        labelled + safety + agent eval harness
+app/scale.py        chunked load test, OCR probe, Azure compare, reports
+app/costing.py      cost/1k measured + modelled, bulk-first comparison
+app/roi.py          ROI model (assumptions printed) + dashboard data
+app/cli.py          demo/eval/safety/queue/approve/load-test/roi commands
+docs/MANUAL.md      complete manual (results + authenticity at the end)
+docs/deployment-kit.md · runbook.md · pilot-playbook.md · demo-script.md
+docs/interview-qa.md · azure-mapping.md · results-100k.md · results-1000000.md
+evals/              labelled_300.json · safety_50.json · scale summaries
+tests/              86 tests incl. malicious, safety, eval, scale, kit gates
+Dockerfile · docker-compose.yml · Makefile · .github/workflows/ci.yml
+```
+
+## About the author
+
+**Parashuram G** — Senior Azure Data Engineer based in Bengaluru,
+already working in Generative AI (Azure Databricks, PySpark, ADF,
+Azure OpenAI, RAG, LLMs), targeting AI Engineer / Agentic AI /
+Forward Deployed Engineer roles. VouchGate is his FDE flagship:
+huge-data bulk processing plus a guarded exception agent, built
+phase by phase with approval gates and measured numbers at each step.
+
+- GitHub: [github.com/parashuram-ai-data](https://github.com/parashuram-ai-data)
+- Projects: [parashuram-ai-data.github.io](https://parashuram-ai-data.github.io/)
+
+## License
+
+MIT — see [LICENSE](LICENSE).

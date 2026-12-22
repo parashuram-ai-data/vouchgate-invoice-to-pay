@@ -1,0 +1,35 @@
+# VouchGate local/customer-pilot stack: approval API + approval UI.
+#   docker compose up --build        # both services
+#   API  http://localhost:8000/health   (docs at /docs)
+#   UI   http://localhost:8501
+# Optional Azure OpenAI explanations: set AZURE_OPENAI_* in your shell
+# or a local .env file (never commit keys). Without them the system
+# runs fully offline on the deterministic provider.
+services:
+  api:
+    build: .
+    image: vouchgate:1.0.0
+    command: ["uvicorn", "app.api:app", "--host", "0.0.0.0", "--port", "8000"]
+    ports:
+      - "8000:8000"
+    environment:
+      AZURE_OPENAI_ENDPOINT: ${AZURE_OPENAI_ENDPOINT:-}
+      AZURE_OPENAI_API_KEY: ${AZURE_OPENAI_API_KEY:-}
+      AZURE_OPENAI_DEPLOYMENT: ${AZURE_OPENAI_DEPLOYMENT:-}
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
+
+  ui:
+    build: .
+    image: vouchgate:1.0.0
+    command: ["streamlit", "run", "ui/streamlit_app.py",
+              "--server.address", "0.0.0.0", "--server.port", "8501",
+              "--server.headless", "true"]
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      - api
+    restart: unless-stopped
