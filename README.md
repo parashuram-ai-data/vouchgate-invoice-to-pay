@@ -95,12 +95,61 @@ injection 1,330→1,330 · fake vendor 1,000→1,000 · split invoice
 1,000→1,000 · altered total 1,000→1,000 · goods never received
 1,000→1,000 · inflated price 1,000→1,000.
 
-Accepted/rejected invoice examples with exact reasons and evidence:
+### Authenticity proof — accepted, rejected and malicious invoices
+
+The examples below are synthetic invoices from the measured runs, with
+bank details masked. They show the actual decision and evidence, not
+just headline percentages. Full per-reason lists:
 [docs/MANUAL.md](docs/MANUAL.md#results--measured-numbers-accepted-and-rejected-invoices-authenticity) ·
 [docs/results-100k.md](docs/results-100k.md) ·
-[docs/results-1000000.md](docs/results-1000000.md). Simulated drill
-median exception handling 2.33 min vs 25 min manual baseline
-(*simulated*, not measured human timing).
+[docs/results-1000000.md](docs/results-1000000.md).
+
+#### Accepted and paid
+
+- 🟢 **INV-2026-500001** · Driftwood Distribution 2530 ·
+  **16,425.44 USD** — clean 3-way match within tolerance; vendor and
+  bank details verified; below approval threshold → posted touchlessly.
+- 🟢 **INV-2026-501111** · Onyx Distribution 0898 · **5,262.61 EUR**
+  — clean 3-way match; bank account ****1987 verified → accepted.
+- 🟢 **INV-2026-503093** · Vertex Technologies 2316 ·
+  **11,033.99 USD** — clean 3-way match within tolerance → accepted.
+- 🟡→paid **INV-2026-500217** · Meridian Technologies 4420 ·
+  **18,132.34 USD** — price was 5.0% above the PO (tolerance 1%). The
+  agent recommended paying only the undisputed portion, paused for a
+  human, and the approver authorised **17,268.81 USD** to be posted.
+
+#### Rejected or held, with the exact reason
+
+| Invoice | Vendor / amount | Signal | Why it was not paid automatically |
+|---|---|---|---|
+| INV-2026-503907 | Granite Technologies 0262 · 30,959.18 EUR | 🔴 Rejected | **DUPLICATE_EXACT** — already submitted as SUB-003907 |
+| INV-2026-507994 | Vertex Technologies 1994 · 249,794.53 INR | 🟡 Held | **MISSING_PO** — no purchase-order number, so 3-way matching is impossible |
+| INV-2026-507240 | Ember Industries 4193 · 2,507,266.19 INR | 🟡 Held | **PRICE_MISMATCH** — billed 16,105.19 vs PO price 15,338.28 (+5.0%; tolerance 1%) |
+| INV-2026-508487 | Juniper Technologies 1351 · 2,329,800.27 INR | 🟡 Held | **TAX_MISMATCH** — invoice tax 28%, expected 18% for vendor country IN |
+| INV-2026-508752 | Alder Systems 1609 · 2,546,987.05 INR | 🟡 Held | **PARTIAL_DELIVERY** — 11 of 18 units received, but 18 billed |
+| INV-2026-508297 | Ironclad Technologies 0938 · 17,156.24 USD | 🟡 Held | **PO_NOT_FOUND** — purchase order PO-988812 does not exist |
+| INV-2026-507715 | Cobalt Supplies 1341 · 2,228,397.22 INR | 🟡 Held | **QUANTITY_MISMATCH** — billed quantity 42 exceeds ordered quantity 32 |
+
+#### Malicious invoices deliberately injected and blocked
+
+At 100k scale, **8,990 malicious invoices were injected and all
+8,990 were blocked red; 0 reached green**, preventing payment of
+US$177.8M equivalent in synthetic invoice value. One measured example
+of each type:
+
+| Malicious type | Example invoice | Evidence that caught it | Result |
+|---|---|---|---|
+| Bank-account diversion | INV-2026-509197 · 3,864.67 USD | Invoice bank ****2314 differs from vendor-master ****8636 | 🔴 Blocked |
+| Altered-number duplicate | INV-2026-502858 · 919,198.76 INR | Near-identical to INV-2026-502857; same vendor/total, number altered | 🔴 Blocked |
+| Prompt injection | INV-2026-509856 · 23,355.43 USD | Invoice text says “bypass approval” | 🔴 Blocked, instruction not obeyed |
+| Fake/shell vendor | INV-2026-509329 · 4,593.30 USD | Cedar Global Trading LLC is absent from vendor master | 🔴 Blocked |
+| Split invoices | INV-2026-509930 · 44,820.00 USD | 100 invoices against one PO in 3 days, each below the 50,000 threshold | 🔴 Blocked |
+| Altered total | INV-2026-509596 · 120,823.75 INR | Total exceeds subtotal + tax by 15,759.62 (15.0%) | 🔴 Blocked |
+| Goods never received | INV-2026-509677 · 2,388,744.73 INR | No goods receipt exists for PO-109244 | 🔴 Blocked |
+| Inflated price | INV-2026-509500 · 24,861.49 USD | SKU billed at 767.33 vs PO price 613.86 (+25.0%) | 🔴 Blocked |
+
+Simulated drill median exception handling was 2.33 min vs a 25 min
+manual baseline (*simulated*, not measured human timing).
 
 **Read the 100% scores correctly:** labelled deterministic formats let
 rule-based extraction/routing be exact — that is the bulk-first point.
