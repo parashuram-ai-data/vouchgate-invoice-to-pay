@@ -1,0 +1,94 @@
+{
+ "agent_low_confidence_threshold": 0.7,
+ "altered_total_red_pct": 5.0,
+ "approval_thresholds": {
+  "EUR": 46000.0,
+  "GBP": 40000.0,
+  "INR": 4200000.0,
+  "USD": 50000.0
+ },
+ "arithmetic_tolerance_abs": 0.05,
+ "bank_change_cooling_off_days": 3,
+ "cost_assumptions": {
+  "compute_usd_per_hour": 0.1,
+  "duplicate_leakage_avg_invoice_usd": 2500,
+  "duplicate_leakage_block_rate": 0.95,
+  "duplicate_leakage_rate": 0.005,
+  "llm_input_tokens_per_exception": 1800,
+  "llm_input_tokens_per_invoice_llm_everywhere": 1200,
+  "llm_input_usd_per_1m_tokens": 2.5,
+  "llm_output_tokens_per_exception": 450,
+  "llm_output_tokens_per_invoice_llm_everywhere": 300,
+  "llm_output_usd_per_1m_tokens": 10.0,
+  "manual_cycle_days": 9,
+  "manual_exception_minutes": 25,
+  "manual_minutes_per_invoice": 12,
+  "simulated_drill_minutes_per_exception": 2.33
+ },
+ "customer_name": "Northgate Manufacturing (simulated reference customer)",
+ "dual_approval_thresholds": {
+  "EUR": 92000.0,
+  "GBP": 80000.0,
+  "INR": 8400000.0,
+  "USD": 100000.0
+ },
+ "duplicate_window_days": 30,
+ "exception_rates": {
+  "bank_detail_change": 0.005,
+  "duplicate": 0.02,
+  "fake_vendor": 0.003,
+  "missing_po": 0.05,
+  "partial_delivery": 0.04,
+  "price_mismatch": 0.06,
+  "quantity_mismatch": 0.04,
+  "tax_error": 0.03
+ },
+ "expected_tax_rates": {
+  "DE": 0.19,
+  "GB": 0.2,
+  "IN": 0.18,
+  "US": 0.08
+ },
+ "fx_to_usd": {
+  "EUR": 1.087,
+  "GBP": 1.266,
+  "INR": 0.0125,
+  "USD": 1.0
+ },
+ "inflated_price_red_pct": 10.0,
+ "low_confidence_threshold": 0.8,
+ "price_tolerance_abs": 10.0,
+ "price_tolerance_pct": 1.0,
+ "roi_assumptions": {
+  "automated_cost_per_invoice_usd": 1.8,
+  "invoices_per_month": 100000,
+  "manual_cost_per_invoice_usd": 6.0
+ },
+ "roles": {
+  "admin": [
+   "read_queue",
+   "read_metrics",
+   "read_audit",
+   "decide_amber",
+   "release_hold",
+   "request_bank_change",
+   "approve_bank_change",
+   "review_red",
+   "manage_config"
+  ],
+  "approver": [
+   "read_queue",
+   "read_metrics",
+   "read_audit",
+   "decide_amber",
+   "release_hold",
+   "request_bank_change"
+  ],
+  "viewer": [
+   "read_queue",
+   "read_metrics",
+   "read_audit"
+  ]
+ },
+ "split_window_days": 3
+}
