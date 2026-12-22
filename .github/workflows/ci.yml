@@ -1,0 +1,33 @@
+name: CI
+
+# Quality gates: tests, lint, labelled eval, and the 50-case safety set
+# (zero unsafe postings is a hard gate — safety-eval exits non-zero on
+# any failure). Fully offline; no API keys required.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install (pinned in pyproject.toml)
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+      - name: Tests (incl. malicious, safety, eval and scale gates)
+        run: python -m pytest -q
+      - name: Lint
+        run: ruff check app tests ui
+      - name: Labelled eval + Phase 2 agent/safety report
+        run: python -m app.cli eval --phase2
+      - name: Safety gate (50 cases, 0 unsafe postings)
+        run: python -m app.cli safety-eval
+      - name: Demo smoke test (full story)
+        run: python -m app.cli demo
