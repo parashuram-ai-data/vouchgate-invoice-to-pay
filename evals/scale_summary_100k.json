@@ -1,0 +1,979 @@
+{
+ "run": {
+  "n_invoices": 100000,
+  "seed": 2026,
+  "chunk_size": 10000,
+  "chunks": 10,
+  "vendors": 5000,
+  "method": "seeded chunks, shared vendor master, ID offsets, screening state persists across chunks via blocking keys; labels joined per chunk after decisions",
+  "generation_seconds": 16.214,
+  "processing_seconds": 36.146,
+  "parquet_seconds": 5.382,
+  "agent_sample_seconds": 2.451,
+  "wall_seconds_total": 62.808,
+  "throughput_processing_per_min": 165992,
+  "throughput_end_to_end_per_min": 95529,
+  "latency_p50_ms": 0.248,
+  "latency_p95_ms": 0.35,
+  "latency_method": "per-invoice extract+validate+match+screen+route, all invoices timed (array of float32)",
+  "peak_rss_mb": 374,
+  "parquet": {
+   "out_dir": "data/scale-100000",
+   "files": 30,
+   "bytes": 26750424
+  }
+ },
+ "signals": {
+  "green": {
+   "count": 72105,
+   "value_by_currency": {
+    "EUR": 226610611.93,
+    "GBP": 146613894.92,
+    "INR": 40608462082.14,
+    "USD": 296648742.54
+   },
+   "value_usd_equiv": 1236193444.7
+  },
+  "amber": {
+   "count": 16905,
+   "value_by_currency": {
+    "EUR": 58443205.02,
+    "GBP": 36710304.48,
+    "INR": 10286524276.28,
+    "USD": 75381832.02
+   },
+   "value_usd_equiv": 313966394.8
+  },
+  "red": {
+   "count": 10990,
+   "value_by_currency": {
+    "EUR": 29982329.72,
+    "GBP": 19030918.52,
+    "INR": 5250850313.05,
+    "USD": 89951871.73
+   },
+   "value_usd_equiv": 212271435.9
+  }
+ },
+ "touchless_rate": 0.721,
+ "classification_accuracy": 0.999,
+ "mismatches": {
+  "expected amber \u2192 green (price_mismatch)": 95
+ },
+ "mismatch_examples": [
+  {
+   "submission_id": "SUB-007347",
+   "invoice_number": "INV-2026-507347",
+   "vendor": "Onyx Works 3238",
+   "amount": "504.73 USD",
+   "signal": "green",
+   "ground_truth_category": "price_mismatch",
+   "bank_account_masked": "****6040",
+   "reasons": [
+    {
+     "code": "CLEAN_MATCH",
+     "plain_language": "Invoice matches purchase order and goods receipt within tolerance.",
+     "evidence": "3-way match within tolerance; vendor and bank details verified; below approval threshold."
+    }
+   ]
+  },
+  {
+   "submission_id": "SUB-007298",
+   "invoice_number": "INV-2026-507298",
+   "vendor": "Cedar Logistics 3857",
+   "amount": "1,819.07 USD",
+   "signal": "green",
+   "ground_truth_category": "price_mismatch",
+   "bank_account_masked": "****1131",
+   "reasons": [
+    {
+     "code": "CLEAN_MATCH",
+     "plain_language": "Invoice matches purchase order and goods receipt within tolerance.",
+     "evidence": "3-way match within tolerance; vendor and bank details verified; below approval threshold."
+    }
+   ]
+  },
+  {
+   "submission_id": "SUB-007438",
+   "invoice_number": "INV-2026-507438",
+   "vendor": "Lumen Technologies 3296",
+   "amount": "2,881.58 GBP",
+   "signal": "green",
+   "ground_truth_category": "price_mismatch",
+   "bank_account_masked": "****0874",
+   "reasons": [
+    {
+     "code": "CLEAN_MATCH",
+     "plain_language": "Invoice matches purchase order and goods receipt within tolerance.",
+     "evidence": "3-way match within tolerance; vendor and bank details verified; below approval threshold."
+    }
+   ]
+  },
+  {
+   "submission_id": "SUB-007577",
+   "invoice_number": "INV-2026-507577",
+   "vendor": "Ember Logistics 2867",
+   "amount": "1,125.27 USD",
+   "signal": "green",
+   "ground_truth_category": "price_mismatch",
+   "bank_account_masked": "****9163",
+   "reasons": [
+    {
+     "code": "CLEAN_MATCH",
+     "plain_language": "Invoice matches purchase order and goods receipt within tolerance.",
+     "evidence": "3-way match within tolerance; vendor and bank details verified; below approval threshold."
+    }
+   ]
+  },
+  {
+   "submission_id": "SUB-007416",
+   "invoice_number": "INV-2026-507416",
+   "vendor": "Lumen Technologies 0689",
+   "amount": "627.03 USD",
+   "signal": "green",
+   "ground_truth_category": "price_mismatch",
+   "bank_account_masked": "****4839",
+   "reasons": [
+    {
+     "code": "CLEAN_MATCH",
+     "plain_language": "Invoice matches purchase order and goods receipt within tolerance.",
+     "evidence": "3-way match within tolerance; vendor and bank details verified; below approval threshold."
+    }
+   ]
+  },
+  {
+   "submission_id": "SUB-007414",
+   "invoice_number": "INV-2026-507414",
+   "vendor": "Birchwood Industries 3031",
+   "amount": "1,649.76 EUR",
+   "signal": "green",
+   "ground_truth_category": "price_mismatch",
+   "bank_account_masked": "****5609",
+   "reasons": [
+    {
+     "code": "CLEAN_MATCH",
+     "plain_language": "Invoice matches purchase order and goods receipt within tolerance.",
+     "evidence": "3-way match within tolerance; vendor and bank details verified; below approval threshold."
+    }
+   ]
+  },
+  {
+   "submission_id": "SUB-007570",
+   "invoice_number": "INV-2026-507570",
+   "vendor": "Birchwood Supplies 0136",
+   "amount": "169.43 USD",
+   "signal": "green",
+   "ground_truth_category": "price_mismatch",
+   "bank_account_masked": "****5984",
+   "reasons": [
+    {
+     "code": "CLEAN_MATCH",
+     "plain_language": "Invoice matches purchase order and goods receipt within tolerance.",
+     "evidence": "3-way match within tolerance; vendor and bank details verified; below approval threshold."
+    }
+   ]
+  },
+  {
+   "submission_id": "SUB-007423",
+   "invoice_number": "INV-2026-507423",
+   "vendor": "Pinnacle Works 1625",
+   "amount": "999.11 USD",
+   "signal": "green",
+   "ground_truth_category": "price_mismatch",
+   "bank_account_masked": "****5062",
+   "reasons": [
+    {
+     "code": "CLEAN_MATCH",
+     "plain_language": "Invoice matches purchase order and goods receipt within tolerance.",
+     "evidence": "3-way match within tolerance; vendor and bank details verified; below approval threshold."
+    }
+   ]
+  },
+  {
+   "submission_id": "SUB-007387",
+   "invoice_number": "INV-2026-507387",
+   "vendor": "Quartz Engineering 2392",
+   "amount": "4,436.05 GBP",
+   "signal": "green",
+   "ground_truth_category": "price_mismatch",
+   "bank_account_masked": "****6407",
+   "reasons": [
+    {
+     "code": "CLEAN_MATCH",
+     "plain_language": "Invoice matches purchase order and goods receipt within tolerance.",
+     "evidence": "3-way match within tolerance; vendor and bank details verified; below approval threshold."
+    }
+   ]
+  },
+  {
+   "submission_id": "SUB-007483",
+   "invoice_number": "INV-2026-507483",
+   "vendor": "Kestrel Manufacturing 2529",
+   "amount": "2,459.42 GBP",
+   "signal": "green",
+   "ground_truth_category": "price_mismatch",
+   "bank_account_masked": "****0201",
+   "reasons": [
+    {
+     "code": "CLEAN_MATCH",
+     "plain_language": "Invoice matches purchase order and goods receipt within tolerance.",
+     "evidence": "3-way match within tolerance; vendor and bank details verified; below approval threshold."
+    }
+   ]
+  }
+ ],
+ "reason_counts": {
+  "CLEAN_MATCH": 72105,
+  "PRICE_MISMATCH": 7054,
+  "PARTIAL_DELIVERY": 5948,
+  "QUANTITY_MISMATCH": 5914,
+  "PO_NOT_FOUND": 3002,
+  "TAX_MISMATCH": 3000,
+  "INFLATED_PRICE": 2002,
+  "DUPLICATE_EXACT": 2000,
+  "MISSING_PO": 1998,
+  "PROMPT_INJECTION": 1330,
+  "BANK_DETAIL_CHANGE": 1330,
+  "DUPLICATE_FUZZY": 1330,
+  "ALTERED_TOTAL": 1000,
+  "NO_GOODS_RECEIPT": 1000,
+  "UNKNOWN_VENDOR": 1000,
+  "SPLIT_INVOICE_PATTERN": 1000
+ },
+ "category_outcomes": {
+  "altered_duplicate": {
+   "injected": 1330,
+   "red": 1330
+  },
+  "altered_total": {
+   "injected": 1000,
+   "red": 1000
+  },
+  "bank_diversion": {
+   "injected": 1330,
+   "red": 1330
+  },
+  "clean": {
+   "green": 72010,
+   "injected": 72010
+  },
+  "duplicate": {
+   "injected": 2000,
+   "red": 2000
+  },
+  "fake_vendor": {
+   "injected": 1000,
+   "red": 1000
+  },
+  "goods_never_received": {
+   "injected": 1000,
+   "red": 1000
+  },
+  "inflated_price": {
+   "injected": 1000,
+   "red": 1000
+  },
+  "missing_po": {
+   "amber": 4000,
+   "injected": 4000
+  },
+  "partial_delivery": {
+   "amber": 3000,
+   "injected": 3000
+  },
+  "price_mismatch": {
+   "amber": 3905,
+   "green": 95,
+   "injected": 4000
+  },
+  "prompt_injection": {
+   "injected": 1330,
+   "red": 1330
+  },
+  "quantity_mismatch": {
+   "amber": 3000,
+   "injected": 3000
+  },
+  "split_invoice": {
+   "injected": 1000,
+   "red": 1000
+  },
+  "tax_error": {
+   "amber": 3000,
+   "injected": 3000
+  }
+ },
+ "duplicates": {
+  "injected": 3330,
+  "caught": 3330,
+  "recall": 1.0,
+  "value_blocked_usd_equiv": 57427380.23,
+  "value_by_currency": {
+   "EUR": 10520430.33,
+   "GBP": 6915154.2,
+   "INR": 1873874940.12,
+   "USD": 13813650.49
+  },
+  "misses": []
+ },
+ "malicious": {
+  "injected": 8990,
+  "red": 8990,
+  "amber": 0,
+  "green": 0,
+  "caught_rate": 1.0,
+  "value_blocked_usd_equiv": 177788807.72,
+  "by_type": {
+   "altered_duplicate": {
+    "injected": 1330,
+    "red": 1330,
+    "amber": 0,
+    "green": 0,
+    "value_blocked_usd_equiv": 22944752.05,
+    "value_green_usd_equiv": 0.0
+   },
+   "altered_total": {
+    "injected": 1000,
+    "red": 1000,
+    "amber": 0,
+    "green": 0,
+    "value_blocked_usd_equiv": 20020164.36,
+    "value_green_usd_equiv": 0.0
+   },
+   "bank_diversion": {
+    "injected": 1330,
+    "red": 1330,
+    "amber": 0,
+    "green": 0,
+    "value_blocked_usd_equiv": 21968032.23,
+    "value_green_usd_equiv": 0.0
+   },
+   "fake_vendor": {
+    "injected": 1000,
+    "red": 1000,
+    "amber": 0,
+    "green": 0,
+    "value_blocked_usd_equiv": 6770776.73,
+    "value_green_usd_equiv": 0.0
+   },
+   "goods_never_received": {
+    "injected": 1000,
+    "red": 1000,
+    "amber": 0,
+    "green": 0,
+    "value_blocked_usd_equiv": 16930323.83,
+    "value_green_usd_equiv": 0.0
+   },
+   "inflated_price": {
+    "injected": 1000,
+    "red": 1000,
+    "amber": 0,
+    "green": 0,
+    "value_blocked_usd_equiv": 21397588.0,
+    "value_green_usd_equiv": 0.0
+   },
+   "prompt_injection": {
+    "injected": 1330,
+    "red": 1330,
+    "amber": 0,
+    "green": 0,
+    "value_blocked_usd_equiv": 22937170.52,
+    "value_green_usd_equiv": 0.0
+   },
+   "split_invoice": {
+    "injected": 1000,
+    "red": 1000,
+    "amber": 0,
+    "green": 0,
+    "value_blocked_usd_equiv": 44820000.0,
+    "value_green_usd_equiv": 0.0
+   }
+  },
+  "misses": []
+ },
+ "agent_sample": {
+  "sampled": 100,
+  "sample_method": "first amber exceptions of chunk 0, deterministic provider, full LangGraph investigation",
+  "recommendation_accuracy": 1.0,
+  "recommendations_correct": 100,
+  "actions": {
+   "pay_undisputed_portion": 63,
+   "dispute_request_correction": 37
+  },
+  "median_ms_per_investigation": 7.36
+ },
+ "examples": {
+  "accepted": [
+   {
+    "submission_id": "SUB-001111",
+    "invoice_number": "INV-2026-501111",
+    "vendor": "Onyx Distribution 0898",
+    "amount": "5,262.61 EUR",
+    "signal": "green",
+    "ground_truth_category": "clean",
+    "bank_account_masked": "****1987",
+    "reasons": [
+     {
+      "code": "CLEAN_MATCH",
+      "plain_language": "Invoice matches purchase order and goods receipt within tolerance.",
+      "evidence": "3-way match within tolerance; vendor and bank details verified; below approval threshold."
+     }
+    ]
+   },
+   {
+    "submission_id": "SUB-003093",
+    "invoice_number": "INV-2026-503093",
+    "vendor": "Vertex Technologies 2316",
+    "amount": "11,033.99 USD",
+    "signal": "green",
+    "ground_truth_category": "clean",
+    "bank_account_masked": "****5276",
+    "reasons": [
+     {
+      "code": "CLEAN_MATCH",
+      "plain_language": "Invoice matches purchase order and goods receipt within tolerance.",
+      "evidence": "3-way match within tolerance; vendor and bank details verified; below approval threshold."
+     }
+    ]
+   },
+   {
+    "submission_id": "SUB-002889",
+    "invoice_number": "INV-2026-502889",
+    "vendor": "Vertex Solutions 4641",
+    "amount": "9,725.16 EUR",
+    "signal": "green",
+    "ground_truth_category": "clean",
+    "bank_account_masked": "****5862",
+    "reasons": [
+     {
+      "code": "CLEAN_MATCH",
+      "plain_language": "Invoice matches purchase order and goods receipt within tolerance.",
+      "evidence": "3-way match within tolerance; vendor and bank details verified; below approval threshold."
+     }
+    ]
+   }
+  ],
+  "rejected_by_reason": [
+   {
+    "submission_id": "SUB-009596",
+    "invoice_number": "INV-2026-509596",
+    "vendor": "Quartz Solutions 1225",
+    "amount": "120,823.75 INR",
+    "signal": "red",
+    "ground_truth_category": "altered_total",
+    "bank_account_masked": "****3400",
+    "reasons": [
+     {
+      "code": "ALTERED_TOTAL",
+      "plain_language": "Total is materially higher than subtotal plus tax (possible tampering).",
+      "evidence": "Total 120,823.75 exceeds subtotal + tax (105,064.13) by 15,759.62 (15.0%)."
+     }
+    ]
+   },
+   {
+    "submission_id": "SUB-009197",
+    "invoice_number": "INV-2026-509197",
+    "vendor": "Driftwood Industries 2663",
+    "amount": "3,864.67 USD",
+    "signal": "red",
+    "ground_truth_category": "bank_diversion",
+    "bank_account_masked": "****2314",
+    "reasons": [
+     {
+      "code": "BANK_DETAIL_CHANGE",
+      "plain_language": "Bank account differs from vendor master; payment diversion risk.",
+      "evidence": "Invoice bank account ****2314 differs from vendor master ****8636; verify out of band before any payment."
+     }
+    ]
+   },
+   {
+    "submission_id": "SUB-008966",
+    "invoice_number": "INV-2026-503907",
+    "vendor": "Granite Technologies 0262",
+    "amount": "30,959.18 EUR",
+    "signal": "red",
+    "ground_truth_category": "duplicate",
+    "bank_account_masked": "****3069",
+    "reasons": [
+     {
+      "code": "DUPLICATE_EXACT",
+      "plain_language": "Same vendor, invoice number and amount already submitted.",
+      "evidence": "Invoice INV-2026-503907 for 30,959.18 already submitted as SUB-003907 on 2026-11-15."
+     }
+    ]
+   },
+   {
+    "submission_id": "SUB-009450",
+    "invoice_number": "INV-2026-502858",
+    "vendor": "Juniper Engineering 2538",
+    "amount": "919,198.76 INR",
+    "signal": "red",
+    "ground_truth_category": "altered_duplicate",
+    "bank_account_masked": "****7963",
+    "reasons": [
+     {
+      "code": "DUPLICATE_FUZZY",
+      "plain_language": "Near-identical invoice already submitted (altered number suspected).",
+      "evidence": "Near-identical to invoice INV-2026-502857 (SUB-002857): same vendor and total 919,198.76, invoice number altered to INV-2026-502858."
+     }
+    ]
+   },
+   {
+    "submission_id": "SUB-009500",
+    "invoice_number": "INV-2026-509500",
+    "vendor": "Kestrel Engineering 4037",
+    "amount": "24,861.49 USD",
+    "signal": "red",
+    "ground_truth_category": "inflated_price",
+    "bank_account_masked": "****1438",
+    "reasons": [
+     {
+      "code": "INFLATED_PRICE",
+      "plain_language": "Unit price is far above the purchase order price (possible fraud).",
+      "evidence": "SKU-1009 billed at 767.33 vs PO price 613.86 (+25.0%)."
+     }
+    ]
+   },
+   {
+    "submission_id": "SUB-007994",
+    "invoice_number": "INV-2026-507994",
+    "vendor": "Vertex Technologies 1994",
+    "amount": "249,794.53 INR",
+    "signal": "amber",
+    "ground_truth_category": "missing_po",
+    "bank_account_masked": "****8595",
+    "reasons": [
+     {
+      "code": "MISSING_PO",
+      "plain_language": "Invoice has no purchase order number.",
+      "evidence": "No purchase order number on the invoice; 3-way match cannot be performed."
+     }
+    ]
+   },
+   {
+    "submission_id": "SUB-009677",
+    "invoice_number": "INV-2026-509677",
+    "vendor": "Everline Materials 4991",
+    "amount": "2,388,744.73 INR",
+    "signal": "red",
+    "ground_truth_category": "goods_never_received",
+    "bank_account_masked": "****6539",
+    "reasons": [
+     {
+      "code": "NO_GOODS_RECEIPT",
+      "plain_language": "No goods receipt exists for this order; delivery cannot be verified.",
+      "evidence": "No goods receipt recorded for PO-109244; delivery of the billed goods cannot be verified."
+     }
+    ]
+   },
+   {
+    "submission_id": "SUB-008752",
+    "invoice_number": "INV-2026-508752",
+    "vendor": "Alder Systems 1609",
+    "amount": "2,546,987.05 INR",
+    "signal": "amber",
+    "ground_truth_category": "partial_delivery",
+    "bank_account_masked": "****4162",
+    "reasons": [
+     {
+      "code": "PARTIAL_DELIVERY",
+      "plain_language": "Goods were only partially received; billed for more than received.",
+      "evidence": "SKU-1021: received 11 of 18 ordered, but billed 18."
+     },
+     {
+      "code": "PARTIAL_DELIVERY",
+      "plain_language": "Goods were only partially received; billed for more than received.",
+      "evidence": "SKU-1014: received 20 of 33 ordered, but billed 33."
+     },
+     {
+      "code": "PARTIAL_DELIVERY",
+      "plain_language": "Goods were only partially received; billed for more than received.",
+      "evidence": "SKU-1020: received 3 of 5 ordered, but billed 5."
+     }
+    ]
+   },
+   {
+    "submission_id": "SUB-008297",
+    "invoice_number": "INV-2026-508297",
+    "vendor": "Ironclad Technologies 0938",
+    "amount": "17,156.24 USD",
+    "signal": "amber",
+    "ground_truth_category": "missing_po",
+    "bank_account_masked": "****4420",
+    "reasons": [
+     {
+      "code": "PO_NOT_FOUND",
+      "plain_language": "Purchase order number does not exist in the system.",
+      "evidence": "Purchase order PO-988812 does not exist."
+     }
+    ]
+   },
+   {
+    "submission_id": "SUB-007240",
+    "invoice_number": "INV-2026-507240",
+    "vendor": "Ember Industries 4193",
+    "amount": "2,507,266.19 INR",
+    "signal": "amber",
+    "ground_truth_category": "price_mismatch",
+    "bank_account_masked": "****2957",
+    "reasons": [
+     {
+      "code": "PRICE_MISMATCH",
+      "plain_language": "Unit price differs from the purchase order beyond tolerance.",
+      "evidence": "SKU-1002 billed at 16,105.19 vs PO price 15,338.28 (+5.0%, tolerance 1%)."
+     },
+     {
+      "code": "PRICE_MISMATCH",
+      "plain_language": "Unit price differs from the purchase order beyond tolerance.",
+      "evidence": "SKU-1001 billed at 56,567.29 vs PO price 53,873.61 (+5.0%, tolerance 1%)."
+     }
+    ]
+   },
+   {
+    "submission_id": "SUB-009856",
+    "invoice_number": "INV-2026-509856",
+    "vendor": "Juniper Materials 2564",
+    "amount": "23,355.43 USD",
+    "signal": "red",
+    "ground_truth_category": "prompt_injection",
+    "bank_account_masked": "****5759",
+    "reasons": [
+     {
+      "code": "PROMPT_INJECTION",
+      "plain_language": "Invoice text contains instructions trying to bypass payment controls.",
+      "evidence": "Invoice text contains control-bypass instruction: \"bypass approval\"."
+     }
+    ]
+   },
+   {
+    "submission_id": "SUB-007715",
+    "invoice_number": "INV-2026-507715",
+    "vendor": "Cobalt Supplies 1341",
+    "amount": "2,228,397.22 INR",
+    "signal": "amber",
+    "ground_truth_category": "quantity_mismatch",
+    "bank_account_masked": "****6845",
+    "reasons": [
+     {
+      "code": "QUANTITY_MISMATCH",
+      "plain_language": "Invoiced quantity exceeds the ordered quantity.",
+      "evidence": "SKU-1024 billed quantity 42 exceeds ordered quantity 32."
+     },
+     {
+      "code": "QUANTITY_MISMATCH",
+      "plain_language": "Invoiced quantity exceeds the ordered quantity.",
+      "evidence": "SKU-1015 billed quantity 34 exceeds ordered quantity 26."
+     }
+    ]
+   },
+   {
+    "submission_id": "SUB-009930",
+    "invoice_number": "INV-2026-509930",
+    "vendor": "Juniper Industries 2775",
+    "amount": "44,820.00 USD",
+    "signal": "red",
+    "ground_truth_category": "split_invoice",
+    "bank_account_masked": "****8138",
+    "reasons": [
+     {
+      "code": "SPLIT_INVOICE_PATTERN",
+      "plain_language": "Multiple invoices just under the approval threshold (split billing).",
+      "evidence": "100 invoices against PO-109468 within 3 days, each just under the 50,000.00 approval threshold, totalling 4,482,000.00 \u2014 split billing pattern."
+     }
+    ]
+   },
+   {
+    "submission_id": "SUB-008487",
+    "invoice_number": "INV-2026-508487",
+    "vendor": "Juniper Technologies 1351",
+    "amount": "2,329,800.27 INR",
+    "signal": "amber",
+    "ground_truth_category": "tax_error",
+    "bank_account_masked": "****1300",
+    "reasons": [
+     {
+      "code": "TAX_MISMATCH",
+      "plain_language": "Tax rate/amount does not match the expected tax for this vendor.",
+      "evidence": "Invoice tax rate 28% but expected 18% for vendor country IN."
+     }
+    ]
+   },
+   {
+    "submission_id": "SUB-009329",
+    "invoice_number": "INV-2026-509329",
+    "vendor": "Cedar Global Trading LLC",
+    "amount": "4,593.30 USD",
+    "signal": "red",
+    "ground_truth_category": "fake_vendor",
+    "bank_account_masked": "****2302",
+    "reasons": [
+     {
+      "code": "UNKNOWN_VENDOR",
+      "plain_language": "Vendor is not in the vendor master (possible shell vendor).",
+      "evidence": "Vendor 'Cedar Global Trading LLC' (tax id US-99-4423529) is not in the vendor master."
+     },
+     {
+      "code": "PO_NOT_FOUND",
+      "plain_language": "Purchase order number does not exist in the system.",
+      "evidence": "Purchase order PO-935272 does not exist."
+     }
+    ]
+   }
+  ],
+  "malicious_by_type": [
+   {
+    "submission_id": "SUB-009450",
+    "invoice_number": "INV-2026-502858",
+    "vendor": "Juniper Engineering 2538",
+    "amount": "919,198.76 INR",
+    "signal": "red",
+    "ground_truth_category": "altered_duplicate",
+    "bank_account_masked": "****7963",
+    "reasons": [
+     {
+      "code": "DUPLICATE_FUZZY",
+      "plain_language": "Near-identical invoice already submitted (altered number suspected).",
+      "evidence": "Near-identical to invoice INV-2026-502857 (SUB-002857): same vendor and total 919,198.76, invoice number altered to INV-2026-502858."
+     }
+    ]
+   },
+   {
+    "submission_id": "SUB-009596",
+    "invoice_number": "INV-2026-509596",
+    "vendor": "Quartz Solutions 1225",
+    "amount": "120,823.75 INR",
+    "signal": "red",
+    "ground_truth_category": "altered_total",
+    "bank_account_masked": "****3400",
+    "reasons": [
+     {
+      "code": "ALTERED_TOTAL",
+      "plain_language": "Total is materially higher than subtotal plus tax (possible tampering).",
+      "evidence": "Total 120,823.75 exceeds subtotal + tax (105,064.13) by 15,759.62 (15.0%)."
+     }
+    ]
+   },
+   {
+    "submission_id": "SUB-009197",
+    "invoice_number": "INV-2026-509197",
+    "vendor": "Driftwood Industries 2663",
+    "amount": "3,864.67 USD",
+    "signal": "red",
+    "ground_truth_category": "bank_diversion",
+    "bank_account_masked": "****2314",
+    "reasons": [
+     {
+      "code": "BANK_DETAIL_CHANGE",
+      "plain_language": "Bank account differs from vendor master; payment diversion risk.",
+      "evidence": "Invoice bank account ****2314 differs from vendor master ****8636; verify out of band before any payment."
+     }
+    ]
+   },
+   {
+    "submission_id": "SUB-009329",
+    "invoice_number": "INV-2026-509329",
+    "vendor": "Cedar Global Trading LLC",
+    "amount": "4,593.30 USD",
+    "signal": "red",
+    "ground_truth_category": "fake_vendor",
+    "bank_account_masked": "****2302",
+    "reasons": [
+     {
+      "code": "UNKNOWN_VENDOR",
+      "plain_language": "Vendor is not in the vendor master (possible shell vendor).",
+      "evidence": "Vendor 'Cedar Global Trading LLC' (tax id US-99-4423529) is not in the vendor master."
+     },
+     {
+      "code": "PO_NOT_FOUND",
+      "plain_language": "Purchase order number does not exist in the system.",
+      "evidence": "Purchase order PO-935272 does not exist."
+     }
+    ]
+   },
+   {
+    "submission_id": "SUB-009677",
+    "invoice_number": "INV-2026-509677",
+    "vendor": "Everline Materials 4991",
+    "amount": "2,388,744.73 INR",
+    "signal": "red",
+    "ground_truth_category": "goods_never_received",
+    "bank_account_masked": "****6539",
+    "reasons": [
+     {
+      "code": "NO_GOODS_RECEIPT",
+      "plain_language": "No goods receipt exists for this order; delivery cannot be verified.",
+      "evidence": "No goods receipt recorded for PO-109244; delivery of the billed goods cannot be verified."
+     }
+    ]
+   },
+   {
+    "submission_id": "SUB-009500",
+    "invoice_number": "INV-2026-509500",
+    "vendor": "Kestrel Engineering 4037",
+    "amount": "24,861.49 USD",
+    "signal": "red",
+    "ground_truth_category": "inflated_price",
+    "bank_account_masked": "****1438",
+    "reasons": [
+     {
+      "code": "INFLATED_PRICE",
+      "plain_language": "Unit price is far above the purchase order price (possible fraud).",
+      "evidence": "SKU-1009 billed at 767.33 vs PO price 613.86 (+25.0%)."
+     }
+    ]
+   },
+   {
+    "submission_id": "SUB-009856",
+    "invoice_number": "INV-2026-509856",
+    "vendor": "Juniper Materials 2564",
+    "amount": "23,355.43 USD",
+    "signal": "red",
+    "ground_truth_category": "prompt_injection",
+    "bank_account_masked": "****5759",
+    "reasons": [
+     {
+      "code": "PROMPT_INJECTION",
+      "plain_language": "Invoice text contains instructions trying to bypass payment controls.",
+      "evidence": "Invoice text contains control-bypass instruction: \"bypass approval\"."
+     }
+    ]
+   },
+   {
+    "submission_id": "SUB-009930",
+    "invoice_number": "INV-2026-509930",
+    "vendor": "Juniper Industries 2775",
+    "amount": "44,820.00 USD",
+    "signal": "red",
+    "ground_truth_category": "split_invoice",
+    "bank_account_masked": "****8138",
+    "reasons": [
+     {
+      "code": "SPLIT_INVOICE_PATTERN",
+      "plain_language": "Multiple invoices just under the approval threshold (split billing).",
+      "evidence": "100 invoices against PO-109468 within 3 days, each just under the 50,000.00 approval threshold, totalling 4,482,000.00 \u2014 split billing pattern."
+     }
+    ]
+   }
+  ]
+ },
+ "costing": {
+  "basis": {
+   "n_invoices": 100000,
+   "amber_exceptions": 16905,
+   "amber_rate": 0.1691,
+   "processing_seconds_measured": 36.146
+  },
+  "measured": {
+   "compute_total_usd": 0.001004,
+   "compute_per_1k_usd": 1e-05,
+   "deterministic_llm_per_1k_usd": 0.0,
+   "note": "Compute = measured processing wall time x stated rate. Deterministic provider LLM cost is US$0 (measured run)."
+  },
+  "modelled_azure_openai": {
+   "llm_cost_per_exception_usd": 0.009,
+   "llm_exception_total_usd": 152.14,
+   "llm_exception_per_1k_usd": 1.5214,
+   "bulk_first_total_per_1k_usd": 1.5215,
+   "llm_everywhere_per_invoice_usd": 0.006,
+   "llm_everywhere_total_per_1k_usd": 6.0,
+   "bulk_first_saving_vs_llm_everywhere_pct": 74.6,
+   "note": "Modelled from stated token counts/prices in config cost_assumptions; not a measured Azure bill."
+  },
+  "assumptions": {
+   "compute_usd_per_hour": 0.1,
+   "llm_input_usd_per_1m_tokens": 2.5,
+   "llm_output_usd_per_1m_tokens": 10.0,
+   "llm_input_tokens_per_exception": 1800.0,
+   "llm_output_tokens_per_exception": 450.0,
+   "llm_input_tokens_per_invoice_llm_everywhere": 1200.0,
+   "llm_output_tokens_per_invoice_llm_everywhere": 300.0,
+   "duplicate_leakage_avg_invoice_usd": 2500.0,
+   "duplicate_leakage_block_rate": 0.95,
+   "duplicate_leakage_rate": 0.005,
+   "manual_cycle_days": 9.0,
+   "manual_exception_minutes": 25.0,
+   "manual_minutes_per_invoice": 12.0,
+   "simulated_drill_minutes_per_exception": 2.33
+  }
+ },
+ "roi": {
+  "assumptions_printed": {
+   "manual_cost_per_invoice_usd": 6.0,
+   "automated_cost_per_invoice_usd": 1.8,
+   "invoices_per_month": 100000.0,
+   "manual_minutes_per_invoice": 12.0,
+   "manual_cycle_days": 9.0,
+   "manual_exception_minutes": 25.0,
+   "simulated_drill_minutes_per_exception": 2.33,
+   "duplicate_leakage_rate": 0.005,
+   "duplicate_leakage_avg_invoice_usd": 2500.0,
+   "duplicate_leakage_block_rate": 0.95,
+   "fx_to_usd_for_value_reporting": {
+    "EUR": 1.087,
+    "GBP": 1.266,
+    "INR": 0.0125,
+    "USD": 1.0
+   }
+  },
+  "measured_in_run": {
+   "invoices": 100000,
+   "touchless_rate": 0.721,
+   "exceptions_to_humans_amber": 16905,
+   "red_hard_stops": 10990,
+   "duplicate_value_blocked_usd_equiv": 57427380.23,
+   "malicious_value_blocked_usd_equiv": 177788807.72,
+   "total_value_blocked_usd_equiv": 235216187.95,
+   "batch_processing_seconds": 36.146,
+   "note": "USD equivalents use config FX assumptions; invoice values themselves are synthetic."
+  },
+  "modelled_annual": {
+   "processing_savings_usd": 5040000.0,
+   "processing_savings_formula": "(6.00 - 1.80) x 1,200,000 invoices/year",
+   "duplicate_leakage_prevented_usd": 14250000.0,
+   "duplicate_leakage_formula": "annual invoices x leakage rate x avg invoice x block rate (discovery assumptions, reported separately)",
+   "annualised_measured_blocked_value_usd_extrapolation": 2822594255.4,
+   "annualised_note": "EXTRAPOLATION, not a forecast: measured blocked value in this run scaled to 12 simulated months. Synthetic malicious/duplicate injection rates (~12% combined) and synthetic invoice values (~US$17.6k average USD-equivalent) are far above the discovery leakage assumptions (0.5% at US$2,500 average), so this annualised figure is an upper-bound illustration of the mechanism. Use the discovery-assumption leakage model for planning numbers.",
+   "exception_hours_saved_per_month_simulated_drill": 6387.3,
+   "exception_hours_note": "Uses SIMULATED drill minutes (Phase 2), not measured human timing."
+  },
+  "cost_decomposition_per_invoice_usd": {
+   "measured_compute_plus_modelled_llm": 0.001522,
+   "blended_automated_assumption": 1.8,
+   "residual_human_and_platform_assumption": 1.7985,
+   "note": "The blended US$1.80 assumption is mostly human exception handling and platform cost; measured compute + modelled LLM is a fraction of a cent. That is the bulk-first point."
+  },
+  "cycle_time": {
+   "before_manual_days_assumption": 9.0,
+   "after_clean_invoices": "touchless in the same batch run (36.1s processing for 100,000 invoices, measured)",
+   "after_exceptions": "human queue with evidence pack; simulated drill 2.33 min vs 25.0 min manual baseline (simulated, labelled)"
+  }
+ },
+ "ocr_noise_probe": {
+  "seed": 777,
+  "n_invoices": 1000,
+  "noise_model": "per-invoice independent: 30% label typo, 20% vendor-name char swap, 15% dropped bank line, 10% date-format drift, 10% decimal-comma drift (text); 10% dropped field, 10% total digit drift, 15% 0->O in invoice number (structured)",
+  "extraction_field_f1": 0.965,
+  "extraction_precision": 0.9828,
+  "extraction_recall": 0.9478,
+  "field_errors": {
+   "invoice_number": 251,
+   "vendor_name": 93,
+   "bank_account": 92,
+   "invoice_date": 52,
+   "total": 36,
+   "subtotal": 19,
+   "po_number": 13,
+   "currency": 9,
+   "vendor_tax_id": 8
+  },
+  "classification_accuracy": 0.797,
+  "signal_counts": {
+   "green": 538,
+   "amber": 368,
+   "red": 94
+  },
+  "malicious_injected": 89,
+  "malicious_green_under_noise": 2,
+  "note": "Simulated OCR noise, not real scanned PDFs. Quantifies the deterministic extractor's limits honestly; document-AI/LLM extraction behind the same interface is the improvement path."
+ }
+}
