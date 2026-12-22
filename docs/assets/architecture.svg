@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="1010" viewBox="0 0 1240 1010" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <rect width="1240" height="1010" fill="#0a111c"/>
+  <text x="620" y="52" text-anchor="middle" font-size="34" font-weight="700" fill="#f2b04e">VouchGate v1.0.0 — Invoice-to-Pay Agent for Enterprise Finance</text>
+  <text x="620" y="82" text-anchor="middle" font-size="17" fill="#c9d4e3">100,000 invoices/month · bulk engine first · agent only on exceptions · agent recommends, human decides</text>
+
+  <!-- numbered stages -->
+  <g font-size="15" fill="#e8eef7">
+    <g>
+      <rect x="30" y="120" width="170" height="120" rx="14" fill="#101c2b" stroke="#2b4a6f"/>
+      <circle cx="58" cy="148" r="15" fill="#f2b04e"/><text x="58" y="154" text-anchor="middle" font-weight="700" fill="#0a111c">1</text>
+      <text x="115" y="154" text-anchor="middle" font-weight="700">Generate / Ingest</text>
+      <text x="115" y="182" text-anchor="middle" fill="#9fb2c8">PDF · email · EDI</text>
+      <text x="115" y="204" text-anchor="middle" fill="#9fb2c8">5,000 vendors</text>
+      <text x="115" y="226" text-anchor="middle" fill="#9fb2c8">malicious injected</text>
+    </g>
+    <text x="212" y="188" font-size="26" fill="#f2b04e">→</text>
+    <g>
+      <rect x="240" y="120" width="170" height="120" rx="14" fill="#101c2b" stroke="#2b4a6f"/>
+      <circle cx="268" cy="148" r="15" fill="#f2b04e"/><text x="268" y="154" text-anchor="middle" font-weight="700" fill="#0a111c">2</text>
+      <text x="325" y="154" text-anchor="middle" font-weight="700">Bronze landing</text>
+      <text x="325" y="182" text-anchor="middle" fill="#9fb2c8">raw + provenance</text>
+      <text x="325" y="204" text-anchor="middle" fill="#9fb2c8">content hash</text>
+      <text x="325" y="226" text-anchor="middle" fill="#9fb2c8">Parquet / DuckDB</text>
+    </g>
+    <text x="422" y="188" font-size="26" fill="#f2b04e">→</text>
+    <g>
+      <rect x="450" y="120" width="170" height="120" rx="14" fill="#101c2b" stroke="#2b4a6f"/>
+      <circle cx="478" cy="148" r="15" fill="#f2b04e"/><text x="478" y="154" text-anchor="middle" font-weight="700" fill="#0a111c">3</text>
+      <text x="535" y="154" text-anchor="middle" font-weight="700">Extraction</text>
+      <text x="535" y="182" text-anchor="middle" fill="#9fb2c8">confidence + citation</text>
+      <text x="535" y="204" text-anchor="middle" fill="#9fb2c8">per field, no guessing</text>
+      <text x="535" y="226" text-anchor="middle" fill="#9fb2c8">silver validation</text>
+    </g>
+    <text x="632" y="188" font-size="26" fill="#f2b04e">→</text>
+    <g>
+      <rect x="660" y="120" width="170" height="120" rx="14" fill="#101c2b" stroke="#2b4a6f"/>
+      <circle cx="688" cy="148" r="15" fill="#f2b04e"/><text x="688" y="154" text-anchor="middle" font-weight="700" fill="#0a111c">4</text>
+      <text x="745" y="154" text-anchor="middle" font-weight="700">3-Way Match</text>
+      <text x="745" y="182" text-anchor="middle" fill="#9fb2c8">invoice vs PO</text>
+      <text x="745" y="204" text-anchor="middle" fill="#9fb2c8">vs goods receipt</text>
+      <text x="745" y="226" text-anchor="middle" fill="#9fb2c8">config tolerances</text>
+    </g>
+    <text x="842" y="188" font-size="26" fill="#f2b04e">→</text>
+    <g>
+      <rect x="870" y="120" width="170" height="120" rx="14" fill="#101c2b" stroke="#2b4a6f"/>
+      <circle cx="898" cy="148" r="15" fill="#f2b04e"/><text x="898" y="154" text-anchor="middle" font-weight="700" fill="#0a111c">5</text>
+      <text x="955" y="154" text-anchor="middle" font-weight="700">Fraud Screening</text>
+      <text x="955" y="182" text-anchor="middle" fill="#9fb2c8">duplicates · bank change</text>
+      <text x="955" y="204" text-anchor="middle" fill="#9fb2c8">fake vendor · split bills</text>
+      <text x="955" y="226" text-anchor="middle" fill="#9fb2c8">prompt injection</text>
+    </g>
+    <text x="1052" y="188" font-size="26" fill="#f2b04e">→</text>
+    <g>
+      <rect x="1080" y="120" width="140" height="120" rx="14" fill="#101c2b" stroke="#f2b04e"/>
+      <circle cx="1106" cy="148" r="15" fill="#f2b04e"/><text x="1106" y="154" text-anchor="middle" font-weight="700" fill="#0a111c">6</text>
+      <text x="1150" y="154" text-anchor="middle" font-weight="700">Routing</text>
+      <text x="1150" y="188" text-anchor="middle" fill="#9fb2c8">green / amber</text>
+      <text x="1150" y="210" text-anchor="middle" fill="#9fb2c8">/ red signal</text>
+    </g>
+  </g>
+
+  <!-- Phase 2 stages -->
+  <g font-size="15" fill="#e8eef7">
+    <g>
+      <rect x="30" y="290" width="270" height="120" rx="14" fill="#101c2b" stroke="#7c5cd6" stroke-width="2"/>
+      <circle cx="58" cy="318" r="15" fill="#7c5cd6"/><text x="58" y="324" text-anchor="middle" font-weight="700" fill="#ffffff">7</text>
+      <text x="175" y="324" text-anchor="middle" font-weight="700">Exception Agent</text>
+      <text x="165" y="352" text-anchor="middle" fill="#9fb2c8">LangGraph · MCP tools (allowlisted)</text>
+      <text x="165" y="374" text-anchor="middle" fill="#9fb2c8">evidence pack + recommendation</text>
+      <text x="165" y="396" text-anchor="middle" fill="#9fb2c8">no pay / bank-change tool exists</text>
+    </g>
+    <text x="312" y="358" font-size="26" fill="#f2b04e">→</text>
+    <g>
+      <rect x="340" y="290" width="270" height="120" rx="14" fill="#101c2b" stroke="#f2b04e" stroke-width="2"/>
+      <circle cx="368" cy="318" r="15" fill="#f2b04e"/><text x="368" y="324" text-anchor="middle" font-weight="700" fill="#0a111c">8</text>
+      <text x="485" y="324" text-anchor="middle" font-weight="700">Human Approval Gate</text>
+      <text x="475" y="352" text-anchor="middle" fill="#9fb2c8">graph interrupt — paused</text>
+      <text x="475" y="374" text-anchor="middle" fill="#9fb2c8">RBAC · dual approval · maker-checker</text>
+      <text x="475" y="396" text-anchor="middle" fill="#9fb2c8">approve / reject / hold (UI + API)</text>
+    </g>
+    <text x="622" y="358" font-size="26" fill="#f2b04e">→</text>
+    <g>
+      <rect x="650" y="290" width="270" height="120" rx="14" fill="#101c2b" stroke="#2e9e5b" stroke-width="2"/>
+      <circle cx="678" cy="318" r="15" fill="#2e9e5b"/><text x="678" y="324" text-anchor="middle" font-weight="700" fill="#ffffff">9</text>
+      <text x="795" y="324" text-anchor="middle" font-weight="700">ERP Posting</text>
+      <text x="785" y="352" text-anchor="middle" fill="#9fb2c8">idempotent — never pays twice</text>
+      <text x="785" y="374" text-anchor="middle" fill="#9fb2c8">green touchless · amber human-approved</text>
+      <text x="785" y="396" text-anchor="middle" fill="#9fb2c8">red rejected by construction</text>
+    </g>
+    <text x="932" y="358" font-size="26" fill="#f2b04e">→</text>
+    <g>
+      <rect x="960" y="290" width="250" height="120" rx="14" fill="#101c2b" stroke="#2b4a6f" stroke-width="2"/>
+      <circle cx="988" cy="318" r="15" fill="#2b4a6f"/><text x="988" y="324" text-anchor="middle" font-weight="700" fill="#ffffff">10</text>
+      <text x="1095" y="324" text-anchor="middle" font-weight="700">Audit Log</text>
+      <text x="1085" y="352" text-anchor="middle" fill="#9fb2c8">append-only · hash-chained</text>
+      <text x="1085" y="374" text-anchor="middle" fill="#9fb2c8">every action + denial logged</text>
+      <text x="1085" y="396" text-anchor="middle" fill="#9fb2c8">per-invoice drill-down</text>
+    </g>
+  </g>
+
+  <!-- signal paths -->
+  <g font-size="16">
+    <rect x="60" y="760" width="350" height="190" rx="16" fill="#0d2417" stroke="#2e9e5b" stroke-width="2"/>
+    <circle cx="105" cy="575" r="20" fill="#2e9e5b"/>
+    <text x="140" y="583" font-size="22" font-weight="700" fill="#7ee2a8">GREEN — touchless</text>
+    <text x="85" y="622" fill="#d7e8dc">Clean 3-way match, known vendor,</text>
+    <text x="85" y="648" fill="#d7e8dc">bank details unchanged, below threshold.</text>
+    <text x="85" y="682" fill="#d7e8dc">→ Posted touchlessly via ERP connector.</text>
+    <text x="85" y="708" font-weight="700" fill="#7ee2a8">Measured 100k: 72,105 green (72.1%)</text>
+
+    <rect x="445" y="760" width="350" height="190" rx="16" fill="#2a2110" stroke="#f2b04e" stroke-width="2"/>
+    <circle cx="490" cy="575" r="20" fill="#f2b04e"/>
+    <text x="525" y="583" font-size="22" font-weight="700" fill="#f6cf8a">AMBER — human decides</text>
+    <text x="470" y="622" fill="#eee3cb">Price / quantity / tax mismatch, partial</text>
+    <text x="470" y="648" fill="#eee3cb">delivery, missing PO, above threshold.</text>
+    <text x="470" y="682" fill="#eee3cb">→ Payment hold. Agent recommends,</text>
+    <text x="470" y="708" fill="#eee3cb">human approves, rejects, or holds.</text>
+
+    <rect x="830" y="760" width="350" height="190" rx="16" fill="#2a1214" stroke="#e05252" stroke-width="2"/>
+    <circle cx="875" cy="575" r="20" fill="#e05252"/>
+    <text x="910" y="583" font-size="22" font-weight="700" fill="#ff9d9d">RED — hard stop</text>
+    <text x="855" y="622" fill="#f3d9d9">Bank diversion, duplicate, fake vendor,</text>
+    <text x="855" y="648" fill="#f3d9d9">split billing, prompt injection, no receipt.</text>
+    <text x="855" y="682" fill="#f3d9d9">→ Never paid automatically. Admin</text>
+    <text x="855" y="708" fill="#f3d9d9">verification out of band. 8,990/8,990 blocked at 100k.</text>
+  </g>
+
+  <!-- guardrails + evals -->
+  <g font-size="16">
+    <rect x="60" y="760" width="545" height="120" rx="16" fill="#101c2b" stroke="#2b4a6f"/>
+    <text x="90" y="798" font-size="19" font-weight="700" fill="#f2b04e">Guardrails (stop bad things)</text>
+    <text x="90" y="828" fill="#c9d4e3">Tool allowlist (no pay tool) · graph interrupt · RBAC + maker-checker ·</text>
+    <text x="90" y="854" fill="#c9d4e3">dual approval · idempotent posting · hash-chained audit · redaction</text>
+
+    <rect x="635" y="760" width="545" height="120" rx="16" fill="#101c2b" stroke="#2b4a6f"/>
+    <text x="665" y="798" font-size="19" font-weight="700" fill="#f2b04e">Evals (prove guardrails work)</text>
+    <text x="665" y="828" fill="#c9d4e3">300 labelled · 50-case safety set · 100k + 1M load tests · OCR-noise probe ·</text>
+    <text x="665" y="854" fill="#c9d4e3">safety 50/50, 0 unsafe · duplicate recall 100% at 100k and 1M · malicious 89,900/89,900 blocked at 1M · cost/1k measured+modelled</text>
+  </g>
+
+  <text x="620" y="935" text-anchor="middle" font-size="16" fill="#9fb2c8">Measured 100k: 165,992/min · p50 0.25ms · touchless 72.1% · malicious 8,990/8,990 blocked, 0 green · cost/1k $1.52 bulk-first vs $6.00 LLM-everywhere (modelled LLM)</text>
+  <text x="620" y="965" text-anchor="middle" font-size="14" fill="#6f8199">Simulated reference customer (Northgate Manufacturing) · synthetic data with ground-truth labels · targets vs measured always separated</text>
+</svg>
