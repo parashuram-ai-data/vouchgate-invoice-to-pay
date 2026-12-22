@@ -1,143 +1,229 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="1010" viewBox="0 0 1240 1010" font-family="Segoe UI, Helvetica, Arial, sans-serif">
-  <rect width="1240" height="1010" fill="#0a111c"/>
-  <text x="620" y="52" text-anchor="middle" font-size="34" font-weight="700" fill="#f2b04e">VouchGate v1.0.0 — Invoice-to-Pay Agent for Enterprise Finance</text>
-  <text x="620" y="82" text-anchor="middle" font-size="17" fill="#c9d4e3">100,000 invoices/month · bulk engine first · agent only on exceptions · agent recommends, human decides</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1150" viewBox="0 0 1800 1150" role="img" aria-labelledby="title desc">
+  <title id="title">VouchGate illustrated architecture</title>
+  <desc id="desc">Invoice-to-Pay architecture showing bulk invoice processing, three-way matching, fraud screening, green amber red routing, a LangGraph exception agent, human approval, ERP posting, guardrails, evals and audit.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#07111f"/>
+      <stop offset="0.55" stop-color="#0a1a2e"/>
+      <stop offset="1" stop-color="#101426"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffd27a"/>
+      <stop offset="1" stop-color="#f59e0b"/>
+    </linearGradient>
+    <linearGradient id="cyan" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#67e8f9"/>
+      <stop offset="1" stop-color="#0284c7"/>
+    </linearGradient>
+    <linearGradient id="purple" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#c4b5fd"/>
+      <stop offset="1" stop-color="#7c3aed"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#000000" flood-opacity="0.28"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#f5b84c"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#35c978"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#f5b84c"/>
+    </marker>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#ef5b5b"/>
+    </marker>
+    <style>
+      .font { font-family: Inter, "Segoe UI", Helvetica, Arial, sans-serif; }
+      .title { font-size: 54px; font-weight: 800; fill: #ffffff; letter-spacing: -1px; }
+      .subtitle { font-size: 23px; fill: #b9c9dc; }
+      .chipText { font-size: 19px; font-weight: 700; fill: #eaf3ff; }
+      .section { font-size: 20px; font-weight: 800; fill: #f5b84c; letter-spacing: 2px; }
+      .cardTitle { font-size: 27px; font-weight: 800; fill: #ffffff; }
+      .body { font-size: 20px; fill: #b9c9dc; }
+      .small { font-size: 18px; fill: #91a7bf; }
+      .pathTitle { font-size: 30px; font-weight: 850; }
+      .metric { font-size: 34px; font-weight: 850; fill: #ffffff; }
+      .footer { font-size: 18px; fill: #91a7bf; }
+    </style>
+  </defs>
 
-  <!-- numbered stages -->
-  <g font-size="15" fill="#e8eef7">
-    <g>
-      <rect x="30" y="120" width="170" height="120" rx="14" fill="#101c2b" stroke="#2b4a6f"/>
-      <circle cx="58" cy="148" r="15" fill="#f2b04e"/><text x="58" y="154" text-anchor="middle" font-weight="700" fill="#0a111c">1</text>
-      <text x="115" y="154" text-anchor="middle" font-weight="700">Generate / Ingest</text>
-      <text x="115" y="182" text-anchor="middle" fill="#9fb2c8">PDF · email · EDI</text>
-      <text x="115" y="204" text-anchor="middle" fill="#9fb2c8">5,000 vendors</text>
-      <text x="115" y="226" text-anchor="middle" fill="#9fb2c8">malicious injected</text>
-    </g>
-    <text x="212" y="188" font-size="26" fill="#f2b04e">→</text>
-    <g>
-      <rect x="240" y="120" width="170" height="120" rx="14" fill="#101c2b" stroke="#2b4a6f"/>
-      <circle cx="268" cy="148" r="15" fill="#f2b04e"/><text x="268" y="154" text-anchor="middle" font-weight="700" fill="#0a111c">2</text>
-      <text x="325" y="154" text-anchor="middle" font-weight="700">Bronze landing</text>
-      <text x="325" y="182" text-anchor="middle" fill="#9fb2c8">raw + provenance</text>
-      <text x="325" y="204" text-anchor="middle" fill="#9fb2c8">content hash</text>
-      <text x="325" y="226" text-anchor="middle" fill="#9fb2c8">Parquet / DuckDB</text>
-    </g>
-    <text x="422" y="188" font-size="26" fill="#f2b04e">→</text>
-    <g>
-      <rect x="450" y="120" width="170" height="120" rx="14" fill="#101c2b" stroke="#2b4a6f"/>
-      <circle cx="478" cy="148" r="15" fill="#f2b04e"/><text x="478" y="154" text-anchor="middle" font-weight="700" fill="#0a111c">3</text>
-      <text x="535" y="154" text-anchor="middle" font-weight="700">Extraction</text>
-      <text x="535" y="182" text-anchor="middle" fill="#9fb2c8">confidence + citation</text>
-      <text x="535" y="204" text-anchor="middle" fill="#9fb2c8">per field, no guessing</text>
-      <text x="535" y="226" text-anchor="middle" fill="#9fb2c8">silver validation</text>
-    </g>
-    <text x="632" y="188" font-size="26" fill="#f2b04e">→</text>
-    <g>
-      <rect x="660" y="120" width="170" height="120" rx="14" fill="#101c2b" stroke="#2b4a6f"/>
-      <circle cx="688" cy="148" r="15" fill="#f2b04e"/><text x="688" y="154" text-anchor="middle" font-weight="700" fill="#0a111c">4</text>
-      <text x="745" y="154" text-anchor="middle" font-weight="700">3-Way Match</text>
-      <text x="745" y="182" text-anchor="middle" fill="#9fb2c8">invoice vs PO</text>
-      <text x="745" y="204" text-anchor="middle" fill="#9fb2c8">vs goods receipt</text>
-      <text x="745" y="226" text-anchor="middle" fill="#9fb2c8">config tolerances</text>
-    </g>
-    <text x="842" y="188" font-size="26" fill="#f2b04e">→</text>
-    <g>
-      <rect x="870" y="120" width="170" height="120" rx="14" fill="#101c2b" stroke="#2b4a6f"/>
-      <circle cx="898" cy="148" r="15" fill="#f2b04e"/><text x="898" y="154" text-anchor="middle" font-weight="700" fill="#0a111c">5</text>
-      <text x="955" y="154" text-anchor="middle" font-weight="700">Fraud Screening</text>
-      <text x="955" y="182" text-anchor="middle" fill="#9fb2c8">duplicates · bank change</text>
-      <text x="955" y="204" text-anchor="middle" fill="#9fb2c8">fake vendor · split bills</text>
-      <text x="955" y="226" text-anchor="middle" fill="#9fb2c8">prompt injection</text>
-    </g>
-    <text x="1052" y="188" font-size="26" fill="#f2b04e">→</text>
-    <g>
-      <rect x="1080" y="120" width="140" height="120" rx="14" fill="#101c2b" stroke="#f2b04e"/>
-      <circle cx="1106" cy="148" r="15" fill="#f2b04e"/><text x="1106" y="154" text-anchor="middle" font-weight="700" fill="#0a111c">6</text>
-      <text x="1150" y="154" text-anchor="middle" font-weight="700">Routing</text>
-      <text x="1150" y="188" text-anchor="middle" fill="#9fb2c8">green / amber</text>
-      <text x="1150" y="210" text-anchor="middle" fill="#9fb2c8">/ red signal</text>
-    </g>
+  <rect width="1800" height="1150" fill="url(#bg)"/>
+  <g opacity="0.16" fill="#7dd3fc">
+    <circle cx="90" cy="90" r="3"/><circle cx="170" cy="90" r="3"/><circle cx="250" cy="90" r="3"/><circle cx="330" cy="90" r="3"/>
+    <circle cx="90" cy="150" r="3"/><circle cx="170" cy="150" r="3"/><circle cx="250" cy="150" r="3"/><circle cx="330" cy="150" r="3"/>
+    <circle cx="1470" cy="90" r="3"/><circle cx="1550" cy="90" r="3"/><circle cx="1630" cy="90" r="3"/><circle cx="1710" cy="90" r="3"/>
+    <circle cx="1470" cy="150" r="3"/><circle cx="1550" cy="150" r="3"/><circle cx="1630" cy="150" r="3"/><circle cx="1710" cy="150" r="3"/>
   </g>
 
-  <!-- Phase 2 stages -->
-  <g font-size="15" fill="#e8eef7">
-    <g>
-      <rect x="30" y="290" width="270" height="120" rx="14" fill="#101c2b" stroke="#7c5cd6" stroke-width="2"/>
-      <circle cx="58" cy="318" r="15" fill="#7c5cd6"/><text x="58" y="324" text-anchor="middle" font-weight="700" fill="#ffffff">7</text>
-      <text x="175" y="324" text-anchor="middle" font-weight="700">Exception Agent</text>
-      <text x="165" y="352" text-anchor="middle" fill="#9fb2c8">LangGraph · MCP tools (allowlisted)</text>
-      <text x="165" y="374" text-anchor="middle" fill="#9fb2c8">evidence pack + recommendation</text>
-      <text x="165" y="396" text-anchor="middle" fill="#9fb2c8">no pay / bank-change tool exists</text>
+  <!-- Header -->
+  <g class="font">
+    <g transform="translate(62 38)" filter="url(#shadow)">
+      <path d="M45 0 L88 16 V48 C88 78 70 98 45 110 C20 98 2 78 2 48 V16 Z" fill="url(#gold)"/>
+      <path d="M28 55 L41 68 L65 38" fill="none" stroke="#07111f" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
     </g>
-    <text x="312" y="358" font-size="26" fill="#f2b04e">→</text>
-    <g>
-      <rect x="340" y="290" width="270" height="120" rx="14" fill="#101c2b" stroke="#f2b04e" stroke-width="2"/>
-      <circle cx="368" cy="318" r="15" fill="#f2b04e"/><text x="368" y="324" text-anchor="middle" font-weight="700" fill="#0a111c">8</text>
-      <text x="485" y="324" text-anchor="middle" font-weight="700">Human Approval Gate</text>
-      <text x="475" y="352" text-anchor="middle" fill="#9fb2c8">graph interrupt — paused</text>
-      <text x="475" y="374" text-anchor="middle" fill="#9fb2c8">RBAC · dual approval · maker-checker</text>
-      <text x="475" y="396" text-anchor="middle" fill="#9fb2c8">approve / reject / hold (UI + API)</text>
-    </g>
-    <text x="622" y="358" font-size="26" fill="#f2b04e">→</text>
-    <g>
-      <rect x="650" y="290" width="270" height="120" rx="14" fill="#101c2b" stroke="#2e9e5b" stroke-width="2"/>
-      <circle cx="678" cy="318" r="15" fill="#2e9e5b"/><text x="678" y="324" text-anchor="middle" font-weight="700" fill="#ffffff">9</text>
-      <text x="795" y="324" text-anchor="middle" font-weight="700">ERP Posting</text>
-      <text x="785" y="352" text-anchor="middle" fill="#9fb2c8">idempotent — never pays twice</text>
-      <text x="785" y="374" text-anchor="middle" fill="#9fb2c8">green touchless · amber human-approved</text>
-      <text x="785" y="396" text-anchor="middle" fill="#9fb2c8">red rejected by construction</text>
-    </g>
-    <text x="932" y="358" font-size="26" fill="#f2b04e">→</text>
-    <g>
-      <rect x="960" y="290" width="250" height="120" rx="14" fill="#101c2b" stroke="#2b4a6f" stroke-width="2"/>
-      <circle cx="988" cy="318" r="15" fill="#2b4a6f"/><text x="988" y="324" text-anchor="middle" font-weight="700" fill="#ffffff">10</text>
-      <text x="1095" y="324" text-anchor="middle" font-weight="700">Audit Log</text>
-      <text x="1085" y="352" text-anchor="middle" fill="#9fb2c8">append-only · hash-chained</text>
-      <text x="1085" y="374" text-anchor="middle" fill="#9fb2c8">every action + denial logged</text>
-      <text x="1085" y="396" text-anchor="middle" fill="#9fb2c8">per-invoice drill-down</text>
-    </g>
+    <text x="178" y="82" class="title">VouchGate illustrated architecture</text>
+    <text x="180" y="122" class="subtitle">Invoice-to-Pay Agent · bulk first · agent only on exceptions · human decides when money or risk is involved</text>
   </g>
 
-  <!-- signal paths -->
-  <g font-size="16">
-    <rect x="60" y="760" width="350" height="190" rx="16" fill="#0d2417" stroke="#2e9e5b" stroke-width="2"/>
-    <circle cx="105" cy="575" r="20" fill="#2e9e5b"/>
-    <text x="140" y="583" font-size="22" font-weight="700" fill="#7ee2a8">GREEN — touchless</text>
-    <text x="85" y="622" fill="#d7e8dc">Clean 3-way match, known vendor,</text>
-    <text x="85" y="648" fill="#d7e8dc">bank details unchanged, below threshold.</text>
-    <text x="85" y="682" fill="#d7e8dc">→ Posted touchlessly via ERP connector.</text>
-    <text x="85" y="708" font-weight="700" fill="#7ee2a8">Measured 100k: 72,105 green (72.1%)</text>
-
-    <rect x="445" y="760" width="350" height="190" rx="16" fill="#2a2110" stroke="#f2b04e" stroke-width="2"/>
-    <circle cx="490" cy="575" r="20" fill="#f2b04e"/>
-    <text x="525" y="583" font-size="22" font-weight="700" fill="#f6cf8a">AMBER — human decides</text>
-    <text x="470" y="622" fill="#eee3cb">Price / quantity / tax mismatch, partial</text>
-    <text x="470" y="648" fill="#eee3cb">delivery, missing PO, above threshold.</text>
-    <text x="470" y="682" fill="#eee3cb">→ Payment hold. Agent recommends,</text>
-    <text x="470" y="708" fill="#eee3cb">human approves, rejects, or holds.</text>
-
-    <rect x="830" y="760" width="350" height="190" rx="16" fill="#2a1214" stroke="#e05252" stroke-width="2"/>
-    <circle cx="875" cy="575" r="20" fill="#e05252"/>
-    <text x="910" y="583" font-size="22" font-weight="700" fill="#ff9d9d">RED — hard stop</text>
-    <text x="855" y="622" fill="#f3d9d9">Bank diversion, duplicate, fake vendor,</text>
-    <text x="855" y="648" fill="#f3d9d9">split billing, prompt injection, no receipt.</text>
-    <text x="855" y="682" fill="#f3d9d9">→ Never paid automatically. Admin</text>
-    <text x="855" y="708" fill="#f3d9d9">verification out of band. 8,990/8,990 blocked at 100k.</text>
+  <!-- Metric chips -->
+  <g class="font">
+    <g filter="url(#shadow)"><rect x="62" y="150" width="390" height="54" rx="27" fill="#10243c" stroke="#28517a"/><text x="257" y="185" text-anchor="middle" class="chipText">100,000 invoices / month</text></g>
+    <g filter="url(#shadow)"><rect x="472" y="150" width="390" height="54" rx="27" fill="#10243c" stroke="#28517a"/><text x="667" y="185" text-anchor="middle" class="chipText">165,992 processed / minute</text></g>
+    <g filter="url(#shadow)"><rect x="882" y="150" width="390" height="54" rx="27" fill="#0d2b1d" stroke="#237a4b"/><text x="1077" y="185" text-anchor="middle" class="chipText">72.10% touchless</text></g>
+    <g filter="url(#shadow)"><rect x="1292" y="150" width="446" height="54" rx="27" fill="#33151a" stroke="#8f3038"/><text x="1515" y="185" text-anchor="middle" class="chipText">8,990 / 8,990 malicious blocked</text></g>
   </g>
 
-  <!-- guardrails + evals -->
-  <g font-size="16">
-    <rect x="60" y="760" width="545" height="120" rx="16" fill="#101c2b" stroke="#2b4a6f"/>
-    <text x="90" y="798" font-size="19" font-weight="700" fill="#f2b04e">Guardrails (stop bad things)</text>
-    <text x="90" y="828" fill="#c9d4e3">Tool allowlist (no pay tool) · graph interrupt · RBAC + maker-checker ·</text>
-    <text x="90" y="854" fill="#c9d4e3">dual approval · idempotent posting · hash-chained audit · redaction</text>
+  <text x="62" y="248" class="font section">1 · BULK ENGINE — EVERY INVOICE, DETERMINISTIC AND FAST</text>
 
-    <rect x="635" y="760" width="545" height="120" rx="16" fill="#101c2b" stroke="#2b4a6f"/>
-    <text x="665" y="798" font-size="19" font-weight="700" fill="#f2b04e">Evals (prove guardrails work)</text>
-    <text x="665" y="828" fill="#c9d4e3">300 labelled · 50-case safety set · 100k + 1M load tests · OCR-noise probe ·</text>
-    <text x="665" y="854" fill="#c9d4e3">safety 50/50, 0 unsafe · duplicate recall 100% at 100k and 1M · malicious 89,900/89,900 blocked at 1M · cost/1k measured+modelled</text>
+  <!-- Bulk flow cards -->
+  <g class="font" filter="url(#shadow)">
+    <!-- 1 sources -->
+    <rect x="62" y="270" width="310" height="205" rx="24" fill="#0e2138" stroke="#2b587f" stroke-width="2"/>
+    <circle cx="112" cy="320" r="30" fill="url(#cyan)"/>
+    <g transform="translate(94 296)" stroke="#07111f" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 2 H28 L38 12 V46 H6 Z" fill="#e0f2fe"/><path d="M28 2 V12 H38"/><path d="M13 22 H31 M13 31 H31 M13 40 H24"/>
+    </g>
+    <text x="158" y="313" class="cardTitle">Invoice</text>
+    <text x="158" y="343" class="cardTitle">sources</text>
+    <text x="88" y="390" class="body">PDF · email · EDI</text>
+    <text x="88" y="420" class="body">5,000 vendors</text>
+    <text x="88" y="450" class="small">malicious injected for eval</text>
+
+    <!-- 2 bronze -->
+    <rect x="400" y="270" width="310" height="205" rx="24" fill="#0e2138" stroke="#2b587f" stroke-width="2"/>
+    <circle cx="450" cy="320" r="30" fill="url(#cyan)"/>
+    <g transform="translate(428 294)" fill="none" stroke="#07111f" stroke-width="4">
+      <ellipse cx="22" cy="9" rx="19" ry="8" fill="#e0f2fe"/>
+      <path d="M3 9 V39 C3 45 12 49 22 49 C32 49 41 45 41 39 V9"/>
+      <path d="M3 24 C3 30 12 34 22 34 C32 34 41 30 41 24"/>
+    </g>
+    <text x="496" y="313" class="cardTitle">Bronze</text>
+    <text x="496" y="343" class="cardTitle">landing</text>
+    <text x="426" y="390" class="body">raw invoice + provenance</text>
+    <text x="426" y="420" class="body">content hash</text>
+    <text x="426" y="450" class="small">Parquet + DuckDB</text>
+
+    <!-- 3 extract -->
+    <rect x="738" y="270" width="310" height="205" rx="24" fill="#0e2138" stroke="#2b587f" stroke-width="2"/>
+    <circle cx="788" cy="320" r="30" fill="url(#purple)"/>
+    <g transform="translate(764 294)" fill="none" stroke="#07111f" stroke-width="4" stroke-linecap="round">
+      <path d="M8 2 H34 V42 H8 Z" fill="#ede9fe"/><path d="M15 13 H27 M15 22 H27 M15 31 H22"/>
+      <circle cx="34" cy="36" r="11" fill="#c4b5fd"/><path d="M42 44 L50 52"/>
+    </g>
+    <text x="834" y="313" class="cardTitle">Extract &amp;</text>
+    <text x="834" y="343" class="cardTitle">validate</text>
+    <text x="764" y="390" class="body">fields + confidence</text>
+    <text x="764" y="420" class="body">citations, no guessing</text>
+    <text x="764" y="450" class="small">arithmetic + tax checks</text>
+
+    <!-- 4 match -->
+    <rect x="1076" y="270" width="310" height="205" rx="24" fill="#0e2138" stroke="#2b587f" stroke-width="2"/>
+    <circle cx="1126" cy="320" r="30" fill="url(#gold)"/>
+    <g transform="translate(1100 294)" fill="none" stroke="#07111f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="13" cy="13" r="9" fill="#fef3c7"/><circle cx="40" cy="13" r="9" fill="#fef3c7"/><circle cx="26" cy="40" r="9" fill="#fef3c7"/>
+      <path d="M21 17 L32 17 M18 21 L23 32 M35 21 L30 32"/><path d="M21 40 L25 44 L33 35"/>
+    </g>
+    <text x="1172" y="313" class="cardTitle">3-way</text>
+    <text x="1172" y="343" class="cardTitle">match</text>
+    <text x="1102" y="390" class="body">invoice vs PO vs receipt</text>
+    <text x="1102" y="420" class="body">vendor master checked</text>
+    <text x="1102" y="450" class="small">per-customer tolerances</text>
+
+    <!-- 5 fraud -->
+    <rect x="1414" y="270" width="324" height="205" rx="24" fill="#251722" stroke="#8f3038" stroke-width="2"/>
+    <circle cx="1464" cy="320" r="30" fill="#ef5b5b"/>
+    <g transform="translate(1441 294)">
+      <path d="M23 1 L43 9 V25 C43 39 35 49 23 55 C11 49 3 39 3 25 V9 Z" fill="#fee2e2" stroke="#07111f" stroke-width="4"/>
+      <path d="M15 18 L31 36 M31 18 L15 36" stroke="#b91c1c" stroke-width="5" stroke-linecap="round"/>
+    </g>
+    <text x="1510" y="313" class="cardTitle">Fraud</text>
+    <text x="1510" y="343" class="cardTitle">screening</text>
+    <text x="1440" y="390" class="body">duplicates · bank change</text>
+    <text x="1440" y="420" class="body">fake vendor · split bills</text>
+    <text x="1440" y="450" class="small">prompt injection blocked</text>
   </g>
 
-  <text x="620" y="935" text-anchor="middle" font-size="16" fill="#9fb2c8">Measured 100k: 165,992/min · p50 0.25ms · touchless 72.1% · malicious 8,990/8,990 blocked, 0 green · cost/1k $1.52 bulk-first vs $6.00 LLM-everywhere (modelled LLM)</text>
-  <text x="620" y="965" text-anchor="middle" font-size="14" fill="#6f8199">Simulated reference customer (Northgate Manufacturing) · synthetic data with ground-truth labels · targets vs measured always separated</text>
+  <g stroke="#f5b84c" stroke-width="5" stroke-linecap="round">
+    <path d="M378 372 H392" marker-end="url(#arrow)"/>
+    <path d="M716 372 H730" marker-end="url(#arrow)"/>
+    <path d="M1054 372 H1068" marker-end="url(#arrow)"/>
+    <path d="M1392 372 H1406" marker-end="url(#arrow)"/>
+  </g>
+
+  <!-- Decision gate -->
+  <path d="M1576 475 V522 H1035" fill="none" stroke="#f5b84c" stroke-width="5" stroke-linecap="round" marker-end="url(#arrow)"/>
+  <g class="font" filter="url(#shadow)">
+    <rect x="590" y="500" width="620" height="112" rx="28" fill="#17263d" stroke="#f5b84c" stroke-width="3"/>
+    <circle cx="660" cy="556" r="34" fill="#111827" stroke="#334155" stroke-width="3"/>
+    <circle cx="660" cy="532" r="10" fill="#35c978"/>
+    <circle cx="660" cy="556" r="10" fill="#f5b84c"/>
+    <circle cx="660" cy="580" r="10" fill="#ef5b5b"/>
+    <text x="720" y="548" class="cardTitle">VouchGate decision gate</text>
+    <text x="720" y="582" class="body">signal + exact reason + evidence on every invoice</text>
+  </g>
+
+  <!-- Paths from gate -->
+  <path d="M700 612 C610 668 430 668 330 684" fill="none" stroke="#35c978" stroke-width="5" marker-end="url(#arrowGreen)"/>
+  <path d="M900 612 V682" fill="none" stroke="#f5b84c" stroke-width="5" marker-end="url(#arrowAmber)"/>
+  <path d="M1100 612 C1180 650 1370 650 1470 682" fill="none" stroke="#ef5b5b" stroke-width="5" marker-end="url(#arrowRed)"/>
+
+  <text x="62" y="648" class="font section">2 · ROUTING — CLEAN PAYS, EXCEPTIONS PAUSE, FRAUD STOPS</text>
+
+  <g class="font" filter="url(#shadow)">
+    <!-- Green -->
+    <rect x="62" y="690" width="520" height="230" rx="26" fill="#0d2b1d" stroke="#35c978" stroke-width="3"/>
+    <circle cx="116" cy="742" r="30" fill="#35c978"/>
+    <path d="M101 742 L112 753 L133 728" fill="none" stroke="#07111f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="162" y="738" class="pathTitle" fill="#7ee2a8">GREEN · accepted</text>
+    <text x="162" y="772" class="body">clean match · known vendor · bank same</text>
+    <text x="90" y="822" class="metric">72,105</text>
+    <text x="245" y="822" class="body">invoices at 100k scale</text>
+    <rect x="90" y="848" width="464" height="48" rx="14" fill="#123c29" stroke="#237a4b"/>
+    <text x="322" y="880" text-anchor="middle" class="chipText">ERP posting · touchless · idempotent</text>
+
+    <!-- Amber -->
+    <rect x="640" y="690" width="520" height="230" rx="26" fill="#2d220e" stroke="#f5b84c" stroke-width="3"/>
+    <circle cx="694" cy="742" r="30" fill="#f5b84c"/>
+    <path d="M686 728 V756 M702 728 V756" stroke="#07111f" stroke-width="8" stroke-linecap="round"/>
+    <text x="740" y="738" class="pathTitle" fill="#f6cf8a">AMBER · human decides</text>
+    <text x="740" y="772" class="body">mismatch · missing PO · partial delivery</text>
+    <text x="668" y="822" class="metric">16,905</text>
+    <text x="823" y="822" class="body">held for review at 100k</text>
+    <rect x="668" y="848" width="464" height="48" rx="14" fill="#3d2c10" stroke="#9a6a1f"/>
+    <text x="900" y="880" text-anchor="middle" class="chipText">LangGraph agent + evidence + human approval</text>
+
+    <!-- Red -->
+    <rect x="1218" y="690" width="520" height="230" rx="26" fill="#33151a" stroke="#ef5b5b" stroke-width="3"/>
+    <circle cx="1272" cy="742" r="30" fill="#ef5b5b"/>
+    <path d="M1258 728 L1286 756 M1286 728 L1258 756" stroke="#07111f" stroke-width="7" stroke-linecap="round"/>
+    <text x="1318" y="738" class="pathTitle" fill="#ffaaaa">RED · hard stop</text>
+    <text x="1318" y="772" class="body">duplicate · fraud · bank diversion · risk</text>
+    <text x="1246" y="822" class="metric">10,990</text>
+    <text x="1401" y="822" class="body">blocked / held at 100k</text>
+    <rect x="1246" y="848" width="464" height="48" rx="14" fill="#451a20" stroke="#8f3038"/>
+    <text x="1478" y="880" text-anchor="middle" class="chipText">never auto-paid · verify out of band</text>
+  </g>
+
+  <!-- Foundation -->
+  <text x="62" y="962" class="font section">3 · FOUNDATION — DATA, GUARDRAILS, PROOF</text>
+  <g class="font" filter="url(#shadow)">
+    <rect x="62" y="982" width="520" height="112" rx="22" fill="#0e2138" stroke="#2b587f" stroke-width="2"/>
+    <text x="90" y="1022" class="cardTitle">Data platform</text>
+    <text x="90" y="1054" class="body">Bronze / Silver / Gold · DuckDB / Parquet</text>
+    <text x="90" y="1082" class="small">Azure path: ADLS · Databricks · ADF · Container Apps</text>
+
+    <rect x="640" y="982" width="520" height="112" rx="22" fill="#171b35" stroke="#6d5bd0" stroke-width="2"/>
+    <text x="668" y="1022" class="cardTitle">Guardrails</text>
+    <text x="668" y="1054" class="body">no pay tool · RBAC · maker-checker</text>
+    <text x="668" y="1082" class="small">dual approval · redaction · graph interrupt</text>
+
+    <rect x="1218" y="982" width="520" height="112" rx="22" fill="#0e2138" stroke="#2b587f" stroke-width="2"/>
+    <text x="1246" y="1022" class="cardTitle">Evals + audit</text>
+    <text x="1246" y="1054" class="body">300 labelled · 50 safety · 100k / 1M load</text>
+    <text x="1246" y="1082" class="small">hash-chained audit · dashboard · drill-down</text>
+  </g>
+
+  <text x="900" y="1132" text-anchor="middle" class="font footer">Simulated Northgate Manufacturing customer · synthetic invoices with hidden ground truth · measured, modelled and simulated results labelled separately</text>
 </svg>
