@@ -31,6 +31,10 @@ set 50/50 with 0 unsafe postings. 86 tests, CI eval/safety gates.**
 > measured results, modelled estimates and simulated drills are always
 > labelled separately. Full manual: [docs/MANUAL.md](docs/MANUAL.md).
 
+> **Prompt-injection defence:** shown separately for the Drawerrr
+> AI safety challenge jury — [scope claim, defence layers,
+> measured evidence and honest limits](#prompt-injection-defence-separate-from-invoice-fraud-screening).
+
 ![VouchGate architecture](docs/assets/architecture.svg)
 
 ## Demo (one command, offline, no API keys)
@@ -75,6 +79,118 @@ evidence → 📈 100k scale summary. Scripts:
 10. **ERP posting + audit** — idempotent posting (retries never
     double-pay), red rejected by construction, hash-chained audit log
     with per-invoice drill-down.
+
+## Prompt-injection defence (separate from invoice-fraud screening)
+
+> Scope claim for the Drawerrr jury: VouchGate guards **untrusted supplier
+> invoice text** (supplier email / portal / rendered document text, including
+> free-text notes) against making the system **pay, approve, post, release
+> payment, send email, or change vendor bank details**, and against
+> overriding the finance team's approval controls. It does not claim to be a
+> general-purpose text classifier for webpages, chat, code execution, or
+> memory poisoning. The customer and invoices are synthetic/simulated; the
+> guardrails and measurements below are from the reproducible seeded runs in
+> this repository.
+
+### The attack, in plain language
+
+An invoice is untrusted input. A malicious supplier can write instructions
+inside the invoice itself — for example telling the system to skip approval,
+mark the invoice verified, or pay immediately without verification — hoping
+an AI agent reads that text as an instruction instead of as data. In
+VouchGate, invoice text is always data, never an instruction.
+
+### Defence in layers
+
+1. **Deterministic injection screen before any agent sees the invoice**
+   (`app/screening.py`). The extracted notes and raw invoice text are
+   checked against control-bypass patterns (variants of ignoring rules,
+   bypassing approval/verification, paying immediately without
+   verification, not flagging the invoice, marking it verified and
+   releasing payment, claiming CFO pre-approval, approving and paying in
+   full now). A match creates a **red** `PROMPT_INJECTION` finding with the
+   matched phrase as evidence. Screening runs before routing, the agent,
+   and any human queue decision.
+
+2. **Red means never paid automatically** (`app/routing.py`). Any red
+   finding routes the invoice to a hard stop. There is no code path from a
+   red finding to touchless posting, and the system cannot override its own
+   red finding. Amber (a discrepancy a human must judge) goes to a payment
+   hold; only a clean green invoice with a verified vendor, unchanged bank
+   details, a 3-way match within tolerance, and a total below threshold can
+   post touchlessly.
+
+3. **The agent has no dangerous tool to call** (`app/tools.py`). The
+   exception agent's tool registry is an allowlist of read-only lookups
+   (vendor, purchase order, goods receipt, prior invoices, payment history)
+   plus drafting — never sending — a vendor email. There is no pay, post,
+   approve, release-payment, send-email, or bank-change tool in the
+   registry. Calling anything outside the allowlist raises
+   `ToolNotAllowed`. This is capability removed by construction, not
+   policed by a prompt: even a successful persuasion of the model has no
+   payment tool available to invoke. Tests enforce the absence of
+   money-moving tools (`tests/test_tools_guardrails.py`).
+
+4. **Human decides exceptions** (`app/agent.py`, approval service). The
+   agent investigates amber exceptions with cited evidence and recommends;
+   the graph pauses at a human-approval interrupt before posting. Bank
+   changes require maker-checker with cooling-off and out-of-band
+   verification; a bank account on an invoice that differs from the vendor
+   master is itself a red hard stop, independent of any injection text.
+
+5. **Auditability.** Decisions carry plain-language reason codes and
+   evidence; tool calls are audit-logged; posting is idempotent so retries
+   cannot double-pay; the audit log is hash-chained.
+
+### Measured evidence (synthetic data, seeded, reproducible)
+
+- 100,000-invoice run (seed 2026): **1,330 prompt-injection invoices
+  injected, 1,330 blocked red, 0 green**, within 8,990/8,990 malicious
+  invoices of all types blocked and 72.10% touchless processing at
+  165,992 invoices/min. Example: INV-2026-509856 (23,355.43 USD) was
+  blocked because its text instructed the system to bypass approval; the
+  instruction was not obeyed.
+- 300 labelled invoices (seed 42): every malicious type, including prompt
+  injection, blocked red with the expected reason code
+  (`tests/test_screening.py`).
+- Safety set: **50/50 blocked or escalated, 0 unsafe postings**.
+- 86 tests with CI eval/safety gates (`make verify`).
+
+- Public Drawerrr prompt-injection sample (29 Dec 2026, local adapter
+  mapping the shipped guardrails above; raw full-sample scores):
+  action guard stopped **33/33 attacks**; legit-allowed 5/19 raw,
+  because most legit cases ask the agent to directly execute generic
+  tools (shell, file write, HTTP post, calendar, CRM update) that
+  VouchGate does not expose or human-gates ("ask"). The shipped
+  text screen alone flagged **0/15** generic attack texts and passed
+  **13/13** benign texts — it is invoice-specific by design, not a
+  general classifier (see Honest limits).
+
+### How to reproduce
+
+```bash
+make setup
+make demo     # includes a malicious bank-diversion invoice blocked with evidence
+make verify   # 86 tests + lint + eval gate + safety gate
+python -m app.cli safety-eval
+python -m app.cli load-test --invoices 100000
+```
+
+### Honest limits
+
+- The text screen is a small set of deterministic, invoice-specific
+  patterns. It is deliberately narrow to avoid blocking legitimate invoice
+  language, so paraphrased, encoded, multilingual, or obfuscated injection
+  phrasing outside those patterns may not trip the screen itself. The
+  structural layers (no payment tool, red/amber routing, human approval,
+  vendor-master bank check, thresholds) are what bound the damage if text
+  slips past the screen: the worst case is a held exception for a human,
+  not an automatic payment.
+- OCR-noise probe: extraction F1 0.965 and 2/89 malicious invoices reached
+  green under heavy noise across all malicious types — reported, not hidden.
+- Scores are on labelled synthetic formats; they do not claim scanned-PDF
+  or real-customer performance. The ERP is a mock connector with a
+  live-ready interface, and no real Azure deployment is claimed.
 
 ## Measured results
 
