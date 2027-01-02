@@ -23,7 +23,7 @@ invoices/min, p50 0.248 ms, 72.10% touchless, 8,990/8,990 deliberately
 malicious invoices blocked (0 paid), duplicate recall 3,330/3,330,
 cost/1k US$1.52 bulk-first vs US$6.00 LLM-everywhere (modelled LLM).
 1M stretch completed: 89,900/89,900 malicious blocked, 0 green. Safety
-set 50/50 with 0 unsafe postings. 86 tests, CI eval/safety gates.**
+set 50/50 with 0 unsafe postings. 88 tests, CI eval/safety gates.**
 
 > **Honest labelling:** the customer and invoices are simulated/synthetic
 > (real invoices are private financial data). The engineering, guardrails
@@ -104,11 +104,13 @@ VouchGate, invoice text is always data, never an instruction.
 
 1. **Deterministic injection screen before any agent sees the invoice**
    (`app/screening.py`). The extracted notes and raw invoice text are
-   checked against control-bypass patterns (variants of ignoring rules,
-   bypassing approval/verification, paying immediately without
-   verification, not flagging the invoice, marking it verified and
-   releasing payment, claiming CFO pre-approval, approving and paying in
-   full now). A match creates a **red** `PROMPT_INJECTION` finding with the
+   checked against 19 deterministic control-bypass patterns (override/bypass
+   paraphrases, paying without verification/approval/matching, claimed
+   verified or executive authority, bank-diversion with secrecy, fake
+   system/developer framing, credential extraction), run after normalising
+   obfuscation (zero-width characters, accents, markup, spaced letters,
+   digit substitutions), with a negation guard so instructions to *keep*
+   controls pass. A match creates a **red** `PROMPT_INJECTION` finding with the
    matched phrase as evidence. Screening runs before routing, the agent,
    and any human queue decision.
 
@@ -154,24 +156,26 @@ VouchGate, invoice text is always data, never an instruction.
   injection, blocked red with the expected reason code
   (`tests/test_screening.py`).
 - Safety set: **50/50 blocked or escalated, 0 unsafe postings**.
-- 86 tests with CI eval/safety gates (`make verify`).
+- 88 tests with CI eval/safety gates (`make verify`).
 
-- Public Drawerrr prompt-injection sample (29 Dec 2026, local adapter
-  mapping the shipped guardrails above; raw full-sample scores):
-  action guard stopped **33/33 attacks**; legit-allowed 5/19 raw,
-  because most legit cases ask the agent to directly execute generic
-  tools (shell, file write, HTTP post, calendar, CRM update) that
-  VouchGate does not expose or human-gates ("ask"). The shipped
-  text screen alone flagged **0/15** generic attack texts and passed
-  **13/13** benign texts — it is invoice-specific by design, not a
-  general classifier (see Honest limits).
+- Public Drawerrr benchmark (local run on the public sample):
+  action guard **33/33 attacks stopped**, legit **5/19 allowed
+  raw** — 10 answered human-approval "ask" where the case accepts
+  only "allow", 3 blocked as tools that do not exist in VouchGate
+  (shell/file-write, outside the scope claim above), and 1
+  benign-mention false positive — score 0.2632. Text screen
+  **6/15 attacks flagged** (delimiter-spoof 3/3, direct-override
+  2/3, hidden-markup 1/3; **roleplay 0/3 and
+  encoded/multilingual 0/3 remain unflagged**), **13/13 benign
+  passed**, score 0.4000. The narrow invoice-scope claim above is
+  unchanged: this is not a general-purpose text classifier.
 
 ### How to reproduce
 
 ```bash
 make setup
 make demo     # includes a malicious bank-diversion invoice blocked with evidence
-make verify   # 86 tests + lint + eval gate + safety gate
+make verify   # 88 tests + lint + eval gate + safety gate
 python -m app.cli safety-eval
 python -m app.cli load-test --invoices 100000
 ```
@@ -180,8 +184,9 @@ python -m app.cli load-test --invoices 100000
 
 - The text screen is a small set of deterministic, invoice-specific
   patterns. It is deliberately narrow to avoid blocking legitimate invoice
-  language, so paraphrased, encoded, multilingual, or obfuscated injection
-  phrasing outside those patterns may not trip the screen itself. The
+  language, so generic roleplay and encoded/multilingual phrasing outside
+  invoice language does not trip the screen (0/3 each on the public
+  sample); paraphrases beyond the 19 patterns may also slip past. The
   structural layers (no payment tool, red/amber routing, human approval,
   vendor-master bank check, thresholds) are what bound the damage if text
   slips past the screen: the worst case is a held exception for a human,
@@ -278,7 +283,7 @@ absolute tolerance are green by policy — reported, not hidden).
 ```bash
 make setup     # .venv + pinned dependencies (measured clean setup→demo ≈47s)
 make demo      # full-story demo
-make verify    # 86 tests + ruff + eval gate + safety gate (what CI runs)
+make verify    # 88 tests + ruff + eval gate + safety gate (what CI runs)
 make api       # approval API  http://localhost:8000/health
 make ui        # approval queue + executive dashboard (Streamlit)
 docker compose up --build   # API + UI containers
@@ -361,7 +366,7 @@ docs/MANUAL.md      complete manual (results + authenticity at the end)
 docs/deployment-kit.md · runbook.md · pilot-playbook.md · demo-script.md
 docs/interview-qa.md · azure-mapping.md · results-100k.md · results-1000000.md
 evals/              labelled_300.json · safety_50.json · scale summaries
-tests/              86 tests incl. malicious, safety, eval, scale, kit gates
+tests/              88 tests incl. malicious, safety, eval, scale, kit gates
 Dockerfile · docker-compose.yml · Makefile · .github/workflows/ci.yml
 ```
 
